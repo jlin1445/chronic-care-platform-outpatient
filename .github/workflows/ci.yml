@@ -16,9 +16,11 @@ jobs:
           node-version: 22
       - name: API build and tests
         run: |
-          npm ci --prefix apps/api
-          npm run build --prefix apps/api
-          npm test --prefix apps/api
+          cd apps/api
+          npm ci
+          npm run prisma:generate
+          npm run build
+          npm test
       - name: Patient app build and tests
         run: |
           npm ci --prefix apps/patient-app

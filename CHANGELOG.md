@@ -23,7 +23,8 @@
 - 源码构建/单元测试（API、患者端、医护端）在生成环境中执行；详见交付说明；
 - 便携 Docker Compose 构建需在安装 Docker 的目标服务器执行（生成环境无 Docker daemon，未实机起容器）；
 - 知识库未包含：依赖 `KB_SERVICE_URL` 的营养/膳食生成与知识检索需外接服务后再验收；
-- 真实生产账号、短信网关、HTTPS/域名、外部 HIS/医保/支付未在本包内配置或验证。
+- 真实生产账号、短信网关、HTTPS/域名、外部 HIS/医保/支付未在本包内配置或验证；
+- 2026-12-22：GitHub Actions 的 API job 补上 `prisma generate` 步骤（此前 CI 因未生成 Prisma Client 失败，不影响已上传源码文件完整性）。
 
 ## 历史参考
 
