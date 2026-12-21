@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+**/coverage
+**/test-results
+**/playwright-report
+**/*.log
+.git
+.gitignore
+backups
+apps/patient-app/screenshots
+apps/clinician-app/screenshots

@@ -1,0 +1,1848 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" type="image/png" href="./brand-logo.png" />
+    <title>顺心健康 · 平台管理</title>
+    <link rel="stylesheet" href="./styles.css?v=20261211e" />
+  </head>
+  <body>
+    <div id="login-view" class="login-page">
+      <div class="login-panel">
+        <div class="brand">
+          <span class="brand-mark"><img src="./brand-logo.png" alt="" /></span>
+          <div>
+            <strong>顺心健康</strong>
+            <span>平台管理后台</span>
+          </div>
+        </div>
+        <h1>管理员登录</h1>
+        <p class="muted">仅限机构管理员；数据维护操作会写入审计。</p>
+        <div id="login-error" class="alert error" hidden></div>
+        <form id="login-form">
+          <label class="field">
+            <span>管理员账号 / 手机号</span>
+            <input id="phone" class="input" inputmode="text" maxlength="64" autocomplete="username" placeholder="管理员账号或 11 位手机号" />
+          </label>
+          <label class="field">
+            <span>密码</span>
+            <input id="password" class="input" type="password" maxlength="64" autocomplete="current-password" placeholder="请输入密码" />
+          </label>
+          <button class="button primary block" type="submit">登录</button>
+          <button id="setup-toggle" class="button ghost block" type="button">首次设置 / 重置管理员密码</button>
+        </form>
+        <form id="mfa-login-form" hidden>
+          <p class="muted small">请输入认证器中的 6 位动态码，或使用一次性恢复码。</p>
+          <label class="field">
+            <span>动态码 / 恢复码</span>
+            <input id="mfa-login-code" class="input" inputmode="text" maxlength="20" autocomplete="one-time-code" placeholder="6 位动态码或 XXXX-XXXX-XX" />
+          </label>
+          <p id="mfa-login-error" class="form-error" hidden></p>
+          <button class="button primary block" type="submit">验证并登录</button>
+          <button id="mfa-login-cancel" class="button ghost block" type="button">返回登录</button>
+        </form>
+        <form id="setup-form" hidden>
+          <label class="field">
+            <span>管理员手机号</span>
+            <input id="setup-phone" class="input" inputmode="numeric" maxlength="11" placeholder="管理员手机号" />
+          </label>
+          <label class="field">
+            <span>运维 Setup Token</span>
+            <input id="setup-token" class="input" type="password" autocomplete="off" placeholder="由运维提供" />
+          </label>
+          <label class="field">
+            <span>新密码</span>
+            <input id="setup-password" class="input" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 8 位" />
+          </label>
+          <label class="field">
+            <span>确认新密码</span>
+            <input id="setup-confirm" class="input" type="password" maxlength="64" autocomplete="new-password" />
+          </label>
+          <button class="button primary block" type="submit">设置管理员密码</button>
+          <button id="setup-cancel" class="button ghost block" type="button">返回登录</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="app-view" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark"><img src="./brand-logo.png" alt="" /></span>
+          <div>
+            <strong>顺心健康</strong>
+            <span>平台管理后台</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="admin-name" class="muted"></span>
+          <div class="notification-wrap">
+            <button id="notification-toggle" class="button ghost notification-button" type="button" aria-haspopup="dialog" aria-controls="notification-panel" aria-expanded="false">
+              通知
+              <span id="notification-badge" class="notification-badge" hidden>0</span>
+            </button>
+          </div>
+          <button id="logout" class="button ghost" type="button">退出</button>
+        </div>
+      </header>
+
+      <div id="notification-panel" class="notification-panel" role="dialog" aria-label="通知" hidden>
+        <div class="notification-head">
+          <strong>通知</strong>
+          <button id="notification-read-all" class="button ghost small-button" type="button">全部已读</button>
+        </div>
+        <div id="notification-list" class="notification-list"></div>
+      </div>
+
+      <nav class="tabs" aria-label="平台管理导航">
+        <span class="admin-nav-label">今日管理</span>
+        <button id="tab-invites" class="tab" type="button">患者开户</button>
+        <button id="tab-family" class="tab" type="button">家庭管理</button>
+        <button id="tab-partner" class="tab" type="button">合作方</button>
+        <button id="tab-service-packages" class="tab" type="button">服务套餐</button>
+        <span class="admin-nav-label">组织与人员</span>
+        <button id="tab-directory" class="tab" type="button">机构与人员</button>
+        <button id="tab-staff" class="tab" type="button">机构人员</button>
+        <span class="admin-nav-label">运营大屏</span>
+        <button id="tab-overview" class="tab active" type="button">区域总览</button>
+        <span class="admin-nav-label">规则与审计</span>
+        <button id="tab-config" class="tab" type="button">规则概览</button>
+        <button id="tab-audit" class="tab" type="button">审计日志<span id="export-approval-count" class="nav-badge" hidden></span></button>
+        <button id="tab-logins" class="tab" type="button">登录审计</button>
+        <button id="tab-breakglass" class="tab" type="button">紧急调阅</button>
+        <span class="admin-nav-label">系统</span>
+        <button id="tab-maintenance" class="tab" type="button">归档维护</button>
+        <button id="tab-account" class="tab" type="button">账号安全</button>
+      </nav>
+
+      <main class="main">
+        <div id="security-reminder" class="security-reminder" hidden>
+          <div class="security-reminder-copy">
+            <strong>管理员安全升级提醒</strong>
+            <p id="security-reminder-text"></p>
+          </div>
+          <div class="security-reminder-actions">
+            <button id="security-reminder-action" class="button primary small-button" type="button">查看账号安全</button>
+            <button id="security-reminder-dismiss" class="button ghost small-button" type="button">稍后提醒</button>
+          </div>
+        </div>
+        <div id="global-error" class="alert error" hidden></div>
+        <div id="global-success" class="alert success" hidden></div>
+
+        <section id="overview-panel" class="bigscreen-shell">
+          <div class="dashboard">
+            <div class="dash-glow dash-glow-a"></div>
+            <div class="dash-glow dash-glow-b"></div>
+            <div id="dash-watermark" class="dash-watermark" aria-hidden="true">演示数据</div>
+
+            <header class="dash-header">
+              <div class="dash-side-brand">
+                <img src="./brand-logo.png" alt="" />
+                <div>
+                  <strong>顺心健康</strong>
+                  <span>慢病协同管理平台</span>
+                </div>
+              </div>
+              <div class="dash-title-block">
+                <div class="dash-kicker" id="dash-kicker">CHRONIC CARE DATA VISUALIZATION</div>
+                <h1 id="dash-title">慢病管理系统平台</h1>
+                <p id="dash-subtitle">三师共管 · 分级预警 · 连续随访 · 全域协同</p>
+                <div class="dash-title-line"></div>
+              </div>
+              <div class="dash-live">
+                <span class="live-dot"></span>
+                <div>
+                  <strong>实时数据</strong>
+                  <span id="dash-clock">--:--:--</span>
+                </div>
+                <span class="dash-version">V3.0</span>
+              </div>
+            </header>
+
+            <div class="dash-toolbar">
+              <div class="dash-filters">
+                <label>开始 <input id="overview-from" type="date" /></label>
+                <label>结束 <input id="overview-to" type="date" /></label>
+                <label>机构
+                  <select id="overview-org"><option value="">全部机构</option></select>
+                </label>
+                <label>病种
+                  <select id="overview-disease">
+                    <option value="">全部病种</option>
+                    <option value="hypertension">高血压</option>
+                    <option value="type_2_diabetes">2 型糖尿病</option>
+                    <option value="dyslipidemia">血脂异常</option>
+                    <option value="chronic_kidney_disease">慢性肾脏病</option>
+                    <option value="coronary_heart_disease">冠心病</option>
+                    <option value="stroke">脑卒中</option>
+                    <option value="copd">慢性阻塞性肺疾病</option>
+                    <option value="heart_failure">心力衰竭</option>
+                  </select>
+                </label>
+              </div>
+              <div class="dash-actions">
+                <button id="overview-apply" class="dash-btn primary" type="button">查询</button>
+                <button id="dash-demo-toggle" class="dash-btn demo" type="button">演示模式</button>
+                <button id="overview-refresh" class="dash-btn" type="button">刷新数据</button>
+                <button id="overview-export" class="dash-btn" type="button">导出 CSV</button>
+                <button id="dash-fullscreen" class="dash-btn primary" type="button">全屏展示</button>
+              </div>
+            </div>
+
+            <p id="overview-filter-summary" class="dash-filter-summary"></p>
+
+            <div id="dash-demo-badge" class="dash-demo-badge" hidden>
+              <span>演示</span> 演示数据 · 合成数据，不代表任何真实患者
+            </div>
+
+            <div class="dash-kpis">
+              <article class="dash-kpi">
+                <span>在管患者</span>
+                <strong id="dash-patients">—</strong>
+                <small id="dash-patients-sub">当前租户</small>
+              </article>
+              <article class="dash-kpi">
+                <span>今日健康记录</span>
+                <strong id="dash-today">—</strong>
+                <small>血压 / 血糖 / 体重</small>
+              </article>
+              <article class="dash-kpi">
+                <span>统计期健康记录</span>
+                <strong id="dash-measurements">—</strong>
+                <small>连续数据资产</small>
+              </article>
+              <article class="dash-kpi">
+                <span>待处理预警</span>
+                <strong id="dash-open-alerts">—</strong>
+                <small>含 S0 / S1 / S2</small>
+              </article>
+              <article class="dash-kpi">
+                <span>统计期完成随访</span>
+                <strong id="dash-followups">—</strong>
+                <small>累计完成随访</small>
+              </article>
+              <article class="dash-kpi">
+                <span>统计期报告</span>
+                <strong id="dash-reports">—</strong>
+                <small>健康报告</small>
+              </article>
+              <article class="dash-kpi">
+                <span>腰围复测完成率</span>
+                <strong id="dash-waist-retest">—</strong>
+                <small id="dash-waist-retest-sub">任务闭环</small>
+              </article>
+              <article class="dash-kpi">
+                <span>双向转诊完成率</span>
+                <strong id="dash-referral-rate">—</strong>
+                <small id="dash-referral-sub">转诊闭环</small>
+              </article>
+              <article class="dash-kpi">
+                <span>近 7 天登录失败</span>
+                <strong id="dash-login-fail">—</strong>
+                <small id="dash-login-fail-sub">安全审计</small>
+              </article>
+            </div>
+
+            <div class="dash-insight" id="dash-insight"></div>
+
+            <section class="dash-card tech-card" hidden>
+              <div class="dash-card-head">
+                <div>
+                  <span class="dash-eyebrow">质控视图</span>
+                  <h2>腰围复测质控</h2>
+                </div>
+                <span class="dash-muted">近 8 周 · 不含患者明细</span>
+              </div>
+              <div id="waist-quality-body"></div>
+            </section>
+
+            <div class="dash-stage">
+              <div class="dash-column dash-left">
+                <section class="dash-card tech-card dash-risk-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <span class="dash-eyebrow">风险分布</span>
+                      <h2>风险分层</h2>
+                    </div>
+                    <span class="dash-chip-label">S0 - S3</span>
+                  </div>
+                  <div id="dash-risk" class="dash-risk"></div>
+                </section>
+
+                <section class="dash-card tech-card dash-chart-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <span class="dash-eyebrow">活跃趋势</span>
+                      <h2>近 7 日健康数据活跃度</h2>
+                    </div>
+                    <span class="dash-legend"><i class="legend-dot teal"></i>记录 <i class="legend-dot amber"></i>预警</span>
+                  </div>
+                  <div id="dash-series" class="dash-series"></div>
+                </section>
+              </div>
+
+              <div class="dash-column dash-center">
+                <section class="dash-card tech-card dash-funnel-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <span class="dash-eyebrow">管理闭环</span>
+                      <h2>健康管理闭环</h2>
+                    </div>
+                    <span class="dash-chip-label">真实数据</span>
+                  </div>
+                  <div id="dash-funnel" class="dash-funnel"></div>
+                </section>
+
+                <section class="dash-card tech-card dash-quality-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <span class="dash-eyebrow">质量控制</span>
+                      <h2>质量指标</h2>
+                    </div>
+                    <span class="dash-muted">样本量 &lt;10 自动抑制</span>
+                  </div>
+                  <div id="dash-quality" class="dash-quality"></div>
+                </section>
+              </div>
+
+              <div class="dash-column dash-right">
+                <section class="dash-card tech-card dash-coverage-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <span class="dash-eyebrow">病种覆盖</span>
+                      <h2>病种与机构覆盖</h2>
+                    </div>
+                    <span class="dash-chip-label">重点</span>
+                  </div>
+                  <div id="dash-diseases" class="dash-diseases"></div>
+                  <div class="dash-coverage">
+                    <span>社区卫生服务中心 / 协同机构</span>
+                    <strong id="dash-orgs">—</strong>
+                    <small>已纳入平台管理网络</small>
+                  </div>
+                </section>
+
+                <section class="dash-card tech-card dash-alert-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <span class="dash-eyebrow">预警流</span>
+                      <h2>实时预警流</h2>
+                    </div>
+                    <span class="dash-live-mini">实时循环</span>
+                  </div>
+                  <div id="dash-alerts" class="dash-alert-list"></div>
+                </section>
+              </div>
+            </div>
+
+            <div class="dash-footer">
+              <span>数据边界：</span>
+              <span id="dash-boundary">仅展示聚合计数、预警级别和规则编号；不展示患者姓名、手机号、证件号或病历原文。</span>
+            </div>
+          </div>
+
+        </section>
+
+        <section id="maintenance-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>备份状态</h2>
+                <p class="muted">
+                  本地备份、异地加密上传、恢复演练的最新状态；超过 36 小时未更新会标记为过期。
+                </p>
+              </div>
+              <button id="backup-refresh" class="button secondary" type="button">刷新</button>
+            </div>
+            <div id="backup-status" class="table-wrap">
+              <p class="muted small">加载中…</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>历史数据归档</h2>
+                <p class="muted">
+                  只做软归档，不物理删除；按内部标记识别历史记录，归档后仍可在审计中追溯。
+                </p>
+              </div>
+              <button id="export-audit" class="button secondary" type="button">导出审计 CSV</button>
+            </div>
+
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>归档类型</span>
+                <select id="mode" class="input">
+                  <option value="test">历史标记记录</option>
+                  <option value="aged">较早关闭数据</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>较早天数</span>
+                <input id="days" class="input" inputmode="numeric" value="90" />
+              </label>
+              <button id="preview" class="button secondary" type="button">重新预览</button>
+            </div>
+
+            <p id="preview-summary" class="muted small"></p>
+            <div id="preview-table" class="table-wrap"></div>
+
+            <label class="check-row">
+              <input id="confirm" type="checkbox" />
+              <span>
+                <strong>确认软归档</strong>
+                <span class="muted small">
+                  归档后不会出现在工作台/历史默认列表，但数据库和审计记录仍保留。
+                </span>
+              </span>
+            </label>
+            <button id="apply" class="button primary block" type="button" disabled>
+              确认归档
+            </button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>已归档记录</h2>
+                <p class="muted">可逐条恢复；恢复后会重新进入历史默认列表，并写入审计。</p>
+              </div>
+              <div class="row-actions">
+                <span id="archived-count" class="muted small"></span>
+                <button id="restore-selected" class="button secondary small-button" type="button" disabled>
+                  恢复所选
+                </button>
+              </div>
+            </div>
+            <div id="archived-table" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="breakglass-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>紧急调阅审计</h2>
+                <p class="muted">
+                  聚焦非工作时间、跨机构、高频和同一患者反复调阅；仅展示当前管理范围内的行政审计。
+                </p>
+              </div>
+              <div class="row-actions">
+                <button id="breakglass-escalate" class="button secondary" type="button" hidden>升级超时事件</button>
+                <button id="breakglass-refresh" class="button secondary" type="button">刷新</button>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>风险等级</span>
+                <select id="breakglass-risk" class="input">
+                  <option value="">全部</option>
+                  <option value="high">高风险</option>
+                  <option value="medium">关注</option>
+                  <option value="low">一般</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>状态</span>
+                <select id="breakglass-status" class="input">
+                  <option value="">全部</option>
+                  <option value="active">生效中</option>
+                  <option value="expired">已过期</option>
+                  <option value="revoked">已撤销</option>
+                </select>
+              </label>
+              <label class="filter-field" style="min-width: 220px">
+                <span>搜索</span>
+                <input id="breakglass-q" class="input" placeholder="患者/医护/原因" />
+              </label>
+              <button id="breakglass-filter" class="button primary" type="button">筛选</button>
+            </div>
+            <div id="breakglass-summary" class="stack-sm"></div>
+            <h3 style="margin-top: 16px">安全事件队列</h3>
+            <div id="breakglass-incidents" class="table-wrap"></div>
+            <h3 style="margin-top: 16px">调阅明细</h3>
+            <div id="breakglass-table" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="config-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>规则概览</h2>
+                <p class="muted">
+                  只读展示当前 tenant 配置；修改仍通过 YAML 发布，避免后台误改。
+                </p>
+              </div>
+            </div>
+            <div id="config-content"></div>
+          </div>
+        </section>
+
+        <section id="directory-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>机构与人员</h2>
+                <p class="muted">只读；姓名脱敏，手机号仅显示中间掩码。</p>
+              </div>
+              <span id="directory-counts" class="muted small"></span>
+            </div>
+            <div id="organization-create-panel" class="panel-subsection" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3>新增机构</h3>
+                  <p class="muted small">
+                    超级管理员可新建顶级机构；机构管理员只能在自己的机构子树下新增下级机构。新增后在“机构人员”中创建对应账号。
+                  </p>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>上级机构</span>
+                  <select id="org-parent" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>机构名称</span>
+                  <input id="org-name" class="input" maxlength="100" placeholder="如：某街道社区卫生服务中心" />
+                </label>
+                <label class="filter-field">
+                  <span>机构类型</span>
+                  <select id="org-type" class="input">
+                    <option value="health_authority">卫健行政部门</option>
+                    <option value="network">医疗集团/医联体</option>
+                    <option value="hospital">医院</option>
+                    <option value="primary_care">社区卫生服务中心</option>
+                    <option value="site">社区卫生服务站</option>
+                    <option value="department">科室</option>
+                  </select>
+                </label>
+                <label class="filter-field">
+                  <span>行政层级</span>
+                  <select id="org-level" class="input">
+                    <option value="city_health">市级</option>
+                    <option value="district_health">区县级</option>
+                    <option value="street">街道</option>
+                    <option value="community">社区</option>
+                    <option value="primary">一级</option>
+                    <option value="secondary">二级</option>
+                    <option value="tertiary">三级</option>
+                  </select>
+                </label>
+                <button id="org-create" class="button primary" type="button">新增机构</button>
+              </div>
+            </div>
+            <div id="organization-rename-panel" class="panel-subsection" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3>修改机构名称</h3>
+                  <p class="muted small">
+                    仅用于首次录入后的名称修正；同一上级机构下不允许重名。超级管理员可修改全部机构名称，其他管理员仅可修改后台新增机构。
+                  </p>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>选择机构</span>
+                  <select id="org-rename-id" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>新名称</span>
+                  <input id="org-rename-name" class="input" maxlength="100" placeholder="输入修正后的机构名称" />
+                </label>
+                <button id="org-rename" class="button secondary" type="button">保存名称</button>
+              </div>
+              <p class="muted small">
+                患者签约/管理下拉只显示医院、基层医疗机构、站点；医疗集团/医联体节点请先新增下级站点后再给患者签约。
+              </p>
+            </div>
+            <div id="patient-binding-panel" class="panel-subsection" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3>患者机构绑定 / 调整</h3>
+                  <p class="muted small">
+                    调整患者归属机构后，患者历史记录仍保留，并随患者转入新机构，由新机构医护管理。超级管理员可跨机构调整；机构管理员只能在本机构子树内调整。
+                  </p>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>患者</span>
+                  <select id="patient-bind-user" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>目标机构</span>
+                  <select id="patient-bind-target" class="input"></select>
+                </label>
+                <button id="patient-bind-apply" class="button primary" type="button">调整机构</button>
+              </div>
+            </div>
+            <div id="patient-affiliation-panel" class="panel-subsection" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3>患者签约机构与共管团队</h3>
+                  <p class="muted small">
+                    患者主索引：<code id="patient-mpi">—</code>。签约机构用于居民建档/随访责任；管理主机构用于当前临床管理；共管授权可选择集团内其他医疗机构，患者授权后按指定范围共享数据。共管医生可在医护端查看同一份计划和任务。
+                  </p>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>患者</span>
+                  <select id="affiliate-user" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>签约机构</span>
+                  <select id="affiliate-resident-org" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>管理主机构</span>
+                  <select id="affiliate-managing-org" class="input"></select>
+                </label>
+                <button id="affiliate-save" class="button primary" type="button">保存归属</button>
+              </div>
+              <div class="panel-subsection" id="responsible-panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>责任医护分配</h3>
+                    <p class="muted small">
+                      直接指定患者当前责任医护，确认后立即生效；原责任医护移出该患者列表和患者 360，预警与待随访自动改派。
+                    </p>
+                  </div>
+                </div>
+                <div class="filter-bar">
+                  <label class="filter-field">
+                    <span>当前责任医护</span>
+                    <strong id="responsible-current">未指定</strong>
+                  </label>
+                  <label class="filter-field">
+                    <span>调整为</span>
+                    <select id="responsible-user" class="input">
+                      <option value="">请选择医护</option>
+                    </select>
+                  </label>
+                  <label class="filter-field" style="min-width: 260px;">
+                    <span>调整原因</span>
+                    <input id="responsible-reason" class="input" maxlength="300" placeholder="例如：原有医护岗位调整" />
+                  </label>
+                  <button id="responsible-save" class="button primary" type="button">确认调整</button>
+                </div>
+                <p id="responsible-hint" class="muted small"></p>
+              </div>
+              <div class="panel-subsection" id="bulk-responsible-panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>批量分配责任医护</h3>
+                    <p class="muted small">
+                      按机构筛选患者，可多选；一次分配给同一医护。原责任医护将失去这些患者的列表和患者 360 访问，预警与待随访自动改派。
+                    </p>
+                  </div>
+                </div>
+                <div class="filter-bar">
+                  <label class="filter-field">
+                    <span>机构</span>
+                    <select id="bulk-assign-org" class="input"></select>
+                  </label>
+                  <label class="filter-field">
+                    <span>目标责任医护</span>
+                    <select id="bulk-assign-clinician" class="input"></select>
+                  </label>
+                  <button id="bulk-assign-save" class="button primary" type="button">批量分配</button>
+                </div>
+                <label class="filter-field" style="display:block;margin-top:8px">
+                  <span>患者（可多选，Ctrl/Cmd 多选）</span>
+                  <select id="bulk-assign-patients" class="input" multiple size="8" style="width:100%"></select>
+                </label>
+                <p id="bulk-assign-hint" class="muted small"></p>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>共管机构</span>
+                  <select id="care-access-org" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>指定医护（可选）</span>
+                  <select id="care-access-user" class="input">
+                    <option value="">机构级（不指定）</option>
+                  </select>
+                </label>
+                <label class="filter-field">
+                  <span>患者授权凭证（可选）</span>
+                  <select id="care-access-consent" class="input">
+                    <option value="">未关联患者凭证</option>
+                  </select>
+                </label>
+                <label class="filter-field">
+                  <span>授权目的</span>
+                  <select id="care-access-purpose" class="input">
+                    <option value="co_management" selected>共管</option>
+                    <option value="care">诊疗</option>
+                    <option value="referral">转诊</option>
+                    <option value="quality_review">质控</option>
+                  </select>
+                </label>
+                <label class="filter-field">
+                  <span>到期日期（共管默认90天）</span>
+                  <input id="care-access-expiry" class="input" type="date" />
+                </label>
+                <button id="care-access-grant" class="button secondary" type="button">授予共管</button>
+              </div>
+              <div class="weekday-picker" id="care-access-scopes">
+                <span class="muted small">数据范围（默认共管包）</span>
+                <label><input type="checkbox" name="care-access-scope" value="all" /> 全部</label>
+                <label><input type="checkbox" name="care-access-scope" value="profile" checked /> 基础档案</label>
+                <label><input type="checkbox" name="care-access-scope" value="vitals" checked /> 血压/血糖/体重</label>
+                <label><input type="checkbox" name="care-access-scope" value="medications" checked /> 用药</label>
+                <label><input type="checkbox" name="care-access-scope" value="labs" checked /> 检验</label>
+                <label><input type="checkbox" name="care-access-scope" value="documents" /> 文书</label>
+                <label><input type="checkbox" name="care-access-scope" value="alerts" checked /> 预警</label>
+                <label><input type="checkbox" name="care-access-scope" value="followups" checked /> 随访/计划</label>
+                <label><input type="checkbox" name="care-access-scope" value="referrals" checked /> 转诊</label>
+              </div>
+              <p class="muted small">默认共管包不含文书、家庭/心理和身份标识；需要时单独勾选，且不能超过患者授权凭证范围。</p>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>历史授权例外</span>
+                  <span class="small"><input id="care-access-legacy" type="checkbox" /> 无患者凭证（仅历史例外）</span>
+                </label>
+                <label class="filter-field" style="min-width: 280px;">
+                  <span>例外原因</span>
+                  <input id="care-access-legacy-reason" class="input" maxlength="200" placeholder="例如：系统上线前历史授权" />
+                </label>
+              </div>
+              <div id="care-access-list"></div>
+            </div>
+            <div id="organization-on-call-panel" class="panel-subsection" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3>机构值班负责人</h3>
+                  <p class="muted small">
+                    共管患者预警超时时优先通知当班负责人；未配置时回退机构管理员。
+                  </p>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>机构</span>
+                  <select id="on-call-org" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>值班人员</span>
+                  <select id="on-call-user" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>开始时间</span>
+                  <input id="on-call-start" class="input" type="time" value="00:00" />
+                </label>
+                <label class="filter-field">
+                  <span>结束时间</span>
+                  <input id="on-call-end" class="input" type="time" value="23:59" />
+                </label>
+                <button id="on-call-save" class="button primary" type="button">新增班次</button>
+                <button id="on-call-cancel" class="button ghost" type="button" hidden>取消编辑</button>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>复制到机构</span>
+                  <select id="on-call-copy-target" class="input"></select>
+                </label>
+                <button id="on-call-copy" class="button secondary" type="button">复制排班</button>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>排班周起始</span>
+                  <input id="on-call-export-week" class="input" type="date" />
+                </label>
+                <button id="on-call-export-xlsx" class="button ghost" type="button">导出 Excel</button>
+                <button id="on-call-export-pdf" class="button ghost" type="button">导出 PDF</button>
+                <span id="on-call-week-label" class="muted small"></span>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>节假日日期</span>
+                  <input id="holiday-date" class="input" type="date" />
+                </label>
+                <label class="filter-field">
+                  <span>名称</span>
+                  <input id="holiday-name" class="input" placeholder="例如：春节" />
+                </label>
+                <label class="filter-field">
+                  <span>类型</span>
+                  <select id="holiday-kind" class="input">
+                    <option value="holiday">法定节假日</option>
+                    <option value="workday">调休上班</option>
+                  </select>
+                </label>
+                <button id="holiday-save" class="button secondary" type="button">保存节假日</button>
+              </div>
+              <div id="holiday-list"></div>
+              <div class="panel-subsection">
+                <p class="muted small">批量导入：每行“日期,名称,类型”，类型填 holiday 或 workday，可省略默认为 holiday。</p>
+                <textarea id="holiday-import-text" class="input" rows="4" placeholder="2026-10-01,国庆节,holiday&#10;2026-10-11,国庆调休,workday"></textarea>
+                <button id="holiday-import" class="button secondary" type="button">批量导入</button>
+                <input id="holiday-import-file" class="input" type="file" accept=".csv,.xlsx,.xls" />
+                <button id="holiday-import-preview" class="button primary" type="button">预览导入</button>
+                <button id="holiday-import-upload" class="button secondary" type="button">直接导入</button>
+              </div>
+              <div id="holiday-preview"></div>
+              <div id="on-call-mappings"></div>
+              <div class="weekday-picker">
+                <span class="muted small">值班星期</span>
+                <label><input type="checkbox" name="on-call-weekday" value="1" checked /> 周一</label>
+                <label><input type="checkbox" name="on-call-weekday" value="2" checked /> 周二</label>
+                <label><input type="checkbox" name="on-call-weekday" value="3" checked /> 周三</label>
+                <label><input type="checkbox" name="on-call-weekday" value="4" checked /> 周四</label>
+                <label><input type="checkbox" name="on-call-weekday" value="5" checked /> 周五</label>
+                <label><input type="checkbox" name="on-call-weekday" value="6" checked /> 周六</label>
+                <label><input type="checkbox" name="on-call-weekday" value="7" checked /> 周日</label>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>机构 Logo</span>
+                  <input id="org-logo-file" class="input" type="file" accept=".png,.jpg,.jpeg,.svg" />
+                </label>
+                <button id="org-logo-upload" class="button secondary" type="button">上传 Logo</button>
+                <button id="org-logo-delete" class="button ghost" type="button">删除 Logo</button>
+                <img id="org-logo-preview" class="org-logo-preview" alt="机构 Logo" hidden />
+              </div>
+              <p class="muted small">推荐 512×512 正方形 Logo，PNG/JPEG/SVG，透明背景，最大 1MB。</p>
+              <div id="on-call-list"></div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>模板名称</span>
+                  <input id="on-call-template-name" class="input" placeholder="例如：社区标准周排班" />
+                </label>
+                <button id="on-call-template-save" class="button secondary" type="button">保存为模板</button>
+                <label class="filter-field">
+                  <span>排班模板</span>
+                  <select id="on-call-template-select" class="input"></select>
+                </label>
+                <button id="on-call-template-apply" class="button primary" type="button">套用模板</button>
+              </div>
+              <div id="on-call-template-mappings"></div>
+              <div id="on-call-template-list"></div>
+              <div id="on-call-template-editor" class="panel-subsection" hidden>
+                <h4>编辑模板内容</h4>
+                <div id="on-call-template-rows"></div>
+                <div class="filter-bar">
+                  <button id="on-call-template-add-row" class="button ghost" type="button">添加班次</button>
+                  <button id="on-call-template-save-content" class="button primary" type="button">保存模板</button>
+                  <button id="on-call-template-cancel-content" class="button ghost" type="button">取消</button>
+                </div>
+              </div>
+            </div>
+            <div id="transfer-request-panel" class="panel-subsection" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3>患者转机构申请</h3>
+                  <p class="muted small">
+                    原机构释放后由新机构接收；接收成功才变更患者归属。
+                  </p>
+                </div>
+              </div>
+              <div id="transfer-request-list"></div>
+            </div>
+            <div id="directory-content"></div>
+          </div>
+        </section>
+
+        <dialog id="org-profile-dialog" class="org-profile-dialog">
+          <form id="org-profile-form">
+            <div class="dialog-head">
+              <div>
+                <h3 id="org-profile-title">编辑机构信息</h3>
+                <p id="org-profile-meta" class="muted small"></p>
+              </div>
+              <button id="org-profile-close" class="icon-btn" type="button" aria-label="关闭">×</button>
+            </div>
+            <label class="dialog-field">地址
+              <input id="org-profile-address" class="input" maxlength="500" />
+            </label>
+            <label class="dialog-field">电话
+              <input id="org-profile-phone" class="input" maxlength="80" placeholder="020-xxxxxxxx" />
+            </label>
+            <div class="dialog-grid">
+              <label class="dialog-field">电话状态
+                <select id="org-profile-phone-status" class="input">
+                  <option value="needs_verification">待核实</option>
+                  <option value="from_2025_04_cdc">官方基层表</option>
+                  <option value="verified">已核验</option>
+                </select>
+              </label>
+              <label class="dialog-check"><input id="org-profile-verified" type="checkbox" /> 标记为已核验</label>
+            </div>
+            <label class="dialog-field">目录备注
+              <textarea id="org-profile-note" class="input" rows="3" maxlength="500" placeholder="来源、院区、待核实事项"></textarea>
+            </label>
+            <div class="dialog-actions">
+              <button id="org-profile-cancel" class="btn secondary" type="button">取消</button>
+              <button id="org-profile-submit" class="btn secondary" type="button">提交审核</button>
+              <button id="org-profile-save" class="btn primary" type="button">直接保存并记录审计</button>
+            </div>
+          </form>
+        </dialog>
+
+        <section id="family-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>家庭健康管理申请</h2>
+                <p>患者申请开通家庭健康管理；管理员审核通过后，患者可添加家庭成员并共享健康信息与服务。</p>
+              </div>
+              <button id="family-refresh" class="button secondary" type="button">刷新</button>
+            </div>
+            <div class="filter-bar" id="family-status-tabs">
+              <button class="button primary" type="button" data-family-status="pending">待审核</button>
+              <button class="button secondary" type="button" data-family-status="approved">已通过</button>
+              <button class="button secondary" type="button" data-family-status="rejected">已拒绝</button>
+              <button class="button secondary" type="button" data-family-status="all">全部</button>
+            </div>
+            <div id="family-requests" class="stack"></div>
+          </div>
+        </section>
+
+        <section id="service-packages-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>服务套餐</h2>
+                <p class="muted">
+                  配置付费服务套餐的时长与包含服务。患者在开户时选择免费或付费；付费服务从注册后第 3 天开始计算。
+                </p>
+              </div>
+              <button id="service-package-new" class="button primary" type="button">新增套餐</button>
+            </div>
+            <div id="service-package-list" class="table-wrap"></div>
+            <div id="service-package-editor" class="service-package-editor" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3 id="service-package-editor-title">新增服务套餐</h3>
+                  <p class="muted small">勾选套餐包含的服务内容。</p>
+                </div>
+              </div>
+              <div id="service-package-error" class="alert error" hidden></div>
+              <div class="form-grid">
+                <label class="field">
+                  <span>套餐名称</span>
+                  <input id="service-package-name" class="input" maxlength="100" placeholder="如：服务套餐A" />
+                </label>
+                <div class="field">
+                  <span>服务周期</span>
+                  <p class="service-duration-fixed">3 / 6 / 12 个月（所有套餐统一）</p>
+                  <input id="service-package-duration" type="hidden" value="3" />
+                </div>
+              </div>
+              <div class="field">
+                <span>包含服务（可勾选）</span>
+                <small class="muted tiny">服务后的数字表示每 N 周一次，例如 4 = 每4周一次。</small>
+                <div id="service-package-benefits" class="service-benefit-grid"></div>
+                <div class="service-custom-benefit">
+                  <label class="service-benefit-option">
+                    <input id="service-package-custom-enabled" type="checkbox" />
+                    <span>自定义</span>
+                  </label>
+                  <input id="service-package-custom-label" class="input" maxlength="100" placeholder="填写自定义服务内容" disabled />
+                  <select id="service-package-custom-frequency" class="input" style="max-width:160px" disabled>
+                    <option value="1">每1周一次</option>
+                    <option value="2">每2周一次</option>
+                    <option value="4">每4周一次</option>
+                    <option value="8">每8周一次</option>
+                    <option value="12">每12周一次</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row-actions" style="justify-content:flex-end;margin-top:16px">
+                <button id="service-package-cancel" class="button secondary" type="button">取消</button>
+                <button id="service-package-save" class="button primary" type="button">保存套餐</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="invites-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>患者预开户</h2>
+                <p class="muted">
+                  社区/管理员预开户保存患者信息后，患者直接使用手机号和默认密码 12345678 登录。
+                </p>
+                <p class="muted tiny">
+                  开户页展示病种建议管理路径，需医护确认后执行；管理统计仍只展示聚合数据，不展示患者级临床明细。
+                </p>
+              </div>
+            </div>
+            <section id="password-reset-panel" class="panel" hidden style="margin-bottom:16px">
+              <div class="panel-head">
+                <div>
+                  <h2>密码重置申请</h2>
+                  <p class="muted">患者提交申请后在此确认，确认后密码重置为 12345678。</p>
+                </div>
+              </div>
+              <div id="password-reset-requests"></div>
+            </section>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>所属机构</span>
+                <select id="invite-org" class="input"></select>
+              </label>
+              <label class="filter-field">
+                <span>姓名</span>
+                <input id="invite-name" class="input" placeholder="患者姓名" />
+              </label>
+              <label class="filter-field">
+                <span>手机号</span>
+                <input id="invite-phone" class="input" inputmode="tel" placeholder="13800000003" />
+              </label>
+              <div class="filter-field service-tier-field">
+                <span>服务类型</span>
+                <div class="row-actions" style="gap:14px">
+                  <label class="radio-inline">
+                    <input id="invite-service-free" type="radio" name="invite-service-tier" value="free" checked />
+                    <span>免费</span>
+                  </label>
+                  <label class="radio-inline">
+                    <input id="invite-service-paid" type="radio" name="invite-service-tier" value="paid" />
+                    <span>付费</span>
+                  </label>
+                </div>
+                <div id="invite-paid-package" hidden style="margin-top:8px">
+                  <select id="invite-service-package" class="input"></select>
+                  <select id="invite-service-duration" class="input" style="margin-top:6px">
+                    <option value="3">服务周期：3 个月</option>
+                    <option value="6">服务周期：6 个月</option>
+                    <option value="12">服务周期：12 个月</option>
+                  </select>
+                  <small class="muted tiny">服务从患者注册后第 3 天开始计算；到期前 2 周推送续费提醒。</small>
+                </div>
+              </div>
+              <div class="filter-field disease-field">
+                <div class="disease-picker-head">
+                  <span>病种（可多选）</span>
+                  <button id="invite-diseases-clear" class="row-action" type="button">清空</button>
+                </div>
+                <div class="disease-presets">
+                  <span>常用组合（追加）</span>
+                  <button type="button" class="disease-preset" data-disease-preset="metabolic">代谢三高</button>
+                  <button type="button" class="disease-preset" data-disease-preset="cardio">心脑血管</button>
+                  <button type="button" class="disease-preset" data-disease-preset="respiratory">呼吸共病</button>
+                </div>
+                <div id="invite-diseases" class="disease-grid">
+                  <div class="disease-group-title">心脑血管</div>
+                  <label class="disease-option"><input type="checkbox" value="HTN" /><span>高血压</span></label>
+                  <label class="disease-option"><input type="checkbox" value="coronary_heart_disease" /><span>冠心病</span></label>
+                  <label class="disease-option"><input type="checkbox" value="stroke" /><span>脑卒中</span></label>
+                  <label class="disease-option"><input type="checkbox" value="heart_failure" /><span>心力衰竭</span></label>
+                  <label class="disease-option"><input type="checkbox" value="atrial_fibrillation" /><span>心房颤动</span></label>
+                  <label class="disease-option"><input type="checkbox" value="peripheral_artery_disease" /><span>外周动脉疾病</span></label>
+                  <div class="disease-group-title">代谢与肾脏</div>
+                  <label class="disease-option"><input type="checkbox" value="T2DM" /><span>2 型糖尿病</span></label>
+                  <label class="disease-option"><input type="checkbox" value="dyslipidemia" /><span>血脂异常</span></label>
+                  <label class="disease-option"><input type="checkbox" value="CKD" /><span>慢性肾脏病</span></label>
+                  <label class="disease-option"><input type="checkbox" value="hyperuricemia" /><span>高尿酸血症 / 痛风</span></label>
+                  <label class="disease-option"><input type="checkbox" value="osteoporosis" /><span>骨质疏松症</span></label>
+                  <label class="disease-option"><input type="checkbox" value="fatty_liver" /><span>脂肪性肝病</span></label>
+                  <label class="disease-option"><input type="checkbox" value="obesity" /><span>肥胖症</span></label>
+                  <div class="disease-group-title">呼吸</div>
+                  <label class="disease-option"><input type="checkbox" value="copd" /><span>慢性阻塞性肺疾病</span></label>
+                  <label class="disease-option"><input type="checkbox" value="asthma" /><span>支气管哮喘</span></label>
+                  <label class="disease-option"><input type="checkbox" value="sleep_apnea" /><span>睡眠呼吸暂停</span></label>
+                  <div class="disease-group-title">其他</div>
+                  <label class="disease-option"><input type="checkbox" value="thyroid_disease" /><span>甲状腺疾病</span></label>
+                  <label class="disease-option"><input type="checkbox" value="cognitive_impairment" /><span>认知障碍</span></label>
+                  <label class="disease-option"><input type="checkbox" value="depression" /><span>抑郁障碍</span></label>
+                  <label class="disease-option"><input type="checkbox" value="rheumatoid_arthritis" /><span>类风湿关节炎</span></label>
+                </div>
+                <p class="disease-hint">选择任一慢病会自动勾选对应管理分类；取消病种时，自动添加的分类也会撤销。</p>
+              </div>
+              <div class="filter-field" style="flex: 1 1 100%">
+                <span>患者特点（可多选）</span>
+                <div id="invite-characteristics" class="characteristic-grid">
+                  <button type="button" class="characteristic-option" data-value="脑卒中">脑卒中</button>
+                  <button type="button" class="characteristic-option" data-value="冠心病">冠心病</button>
+                  <button type="button" class="characteristic-option" data-value="心衰">心衰</button>
+                  <button type="button" class="characteristic-option" data-value="孕产妇">孕产妇</button>
+                  <button type="button" class="characteristic-option" data-value="残疾人">残疾人</button>
+                  <button type="button" class="characteristic-option" data-value="吸烟">吸烟</button>
+                  <button type="button" class="characteristic-option" data-value="饮酒">饮酒</button>
+                  <button type="button" class="characteristic-option" data-value="运动量过少">运动量过少</button>
+                  <button type="button" class="characteristic-option" data-value="心理压力">心理压力</button>
+                  <button type="button" class="characteristic-option" data-value="饮食过咸">饮食过咸</button>
+                  <button type="button" class="characteristic-option" data-value="饮食辛辣">饮食辛辣</button>
+                  <button type="button" class="characteristic-option" data-value="尿蛋白">尿蛋白</button>
+                  <button type="button" class="characteristic-option" data-value="动脉粥样硬化">动脉粥样硬化</button>
+                  <button type="button" class="characteristic-option" data-value="眼部疾病">眼部疾病</button>
+                  <button type="button" class="characteristic-option" data-value="肾脏疾患">肾脏疾患</button>
+                  <button type="button" class="characteristic-option" data-value="服药不规律">服药不规律</button>
+                  <button type="button" class="characteristic-option" data-value="自测习惯不好">自测习惯不好</button>
+                </div>
+                <input
+                  id="invite-characteristics-other"
+                  class="input"
+                  style="margin-top: 6px"
+                  placeholder="其它请录入"
+                />
+              </div>
+              <label class="filter-field">
+                <span>疾病管理分类（可多选）</span>
+                <select id="invite-categories" class="input" multiple size="10"></select>
+              </label>
+              <label class="filter-field">
+                <span>一般管理分类（单选）</span>
+                <select id="invite-general-category" class="input">
+                  <option value="">未选择</option>
+                  <option value="suboptimal_health">亚健康状态</option>
+                  <option value="health_management">健康管理</option>
+                </select>
+                <small class="muted tiny">疾病管理分类与一般管理分类任选其一即可，二者不可同时选择。</small>
+              </label>
+              <label class="filter-field">
+                <span>性别</span>
+                <select id="invite-sex" class="input">
+                  <option value="">未填写</option>
+                  <option value="male">男</option>
+                  <option value="female">女</option>
+                  <option value="other">未说明</option>
+                  <option value="unknown">未知</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>出生日期</span>
+                <input id="invite-birth" class="input" type="date" />
+              </label>
+              <label class="filter-field">
+                <span>身份证号（可选）</span>
+                <input id="invite-id" class="input" maxlength="20" autocomplete="off" inputmode="text" placeholder="18 位身份证号，仅保存哈希" />
+                <small id="invite-id-count" class="muted tiny">0/18 位</small>
+              </label>
+              <button id="invite-create" class="button primary" type="button">保存</button>
+            </div>
+            <div id="invite-error" class="alert error" hidden></div>
+            <div id="invite-pathway" class="pathway-panel" hidden>
+              <div class="pathway-head">
+                <div>
+                  <span class="dash-eyebrow">指南参考管理路径</span>
+                  <h3>建议管理路径</h3>
+                  <p id="pathway-summary" class="muted small"></p>
+                </div>
+                <span id="pathway-risk" class="pathway-risk"></span>
+              </div>
+              <div class="pathway-meta" id="pathway-meta"></div>
+              <div class="pathway-grid">
+                <section><h4>管理目标</h4><ul id="pathway-goals"></ul></section>
+                <section><h4>监测计划</h4><ul id="pathway-monitoring"></ul></section>
+                <section><h4>随访与团队</h4><p id="pathway-followup" class="pathway-text"></p><div id="pathway-team" class="pathway-tags"></div></section>
+                <section><h4>生活方式与教育</h4><ul id="pathway-lifestyle"></ul><ul id="pathway-education"></ul></section>
+                <section><h4>转诊与红线</h4><ul id="pathway-referrals"></ul><ul id="pathway-redflags" class="pathway-redflags"></ul></section>
+              </div>
+              <div class="pathway-refs">
+                <strong>指南依据</strong>
+                <div id="pathway-refs" class="pathway-tags"></div>
+              </div>
+              <p id="pathway-disclaimer" class="pathway-disclaimer"></p>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>Excel 批量导入</span>
+                <input id="invite-file" class="input" type="file" accept=".xlsx,.xls,.csv" />
+              </label>
+              <button id="invite-import" class="button secondary" type="button">批量开户</button>
+              <button id="invite-template" class="button secondary" type="button">下载模板</button>
+            </div>
+            <div id="invite-code" class="alert success" hidden></div>
+            <div class="filter-bar" style="margin-top:14px">
+              <label class="filter-field">
+                <span>按手机号查找患者账号</span>
+                <input id="patient-lookup-phone" class="input" inputmode="tel" maxlength="11" placeholder="11 位手机号" />
+              </label>
+              <button id="patient-lookup" class="button secondary" type="button">查找患者</button>
+            </div>
+            <div id="patient-lookup-result" class="alert" hidden></div>
+            <p class="muted small family-list-hint">
+              所属家庭显示患者已开通的家庭健康管理成员；未开通显示“未开通”。
+            </p>
+            <details class="patient-list-details" id="invite-patients-details">
+              <summary>
+                已开户/预登记患者列表
+                <span id="invite-patient-count" class="count-badge">0</span>
+                <span class="muted tiny">点击展开查看姓名、手机号、家庭、服务、机构、状态</span>
+              </summary>
+              <div id="invite-table" class="table-wrap"></div>
+            </details>
+          </div>
+        </section>
+
+        <section id="account-panel" hidden>
+          <div class="panel" style="max-width: 520px">
+            <div class="panel-head">
+              <div>
+                <h2>账号安全</h2>
+                <p class="muted">修改后所有旧会话失效，需要重新登录。</p>
+              </div>
+            </div>
+            <div id="account-profile-summary" class="account-profile" hidden></div>
+            <div id="account-error" class="alert error" hidden></div>
+            <div id="account-success" class="alert success" hidden></div>
+            <div class="panel-subsection">
+              <h3>登录手机号</h3>
+              <p class="muted small">
+                当前手机号：<strong id="account-phone-current">—</strong>。
+                修改手机号不会重置 MFA；修改后仍需使用原认证器动态码。修改成功会刷新当前会话，旧会话失效。
+              </p>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>新手机号</span>
+                  <input id="account-phone-new" class="input" inputmode="numeric" maxlength="11" placeholder="11 位手机号" />
+                </label>
+                <label class="filter-field">
+                  <span>当前密码</span>
+                  <input id="account-phone-password" class="input" type="password" maxlength="64" autocomplete="current-password" />
+                </label>
+                <label class="filter-field">
+                  <span>MFA 动态码 / 恢复码</span>
+                  <input id="account-phone-code" class="input" inputmode="text" maxlength="20" autocomplete="one-time-code" placeholder="已启用 MFA 时必填" />
+                </label>
+                <button id="account-phone-save" class="button secondary" type="button">修改手机号</button>
+              </div>
+            </div>
+            <div class="panel-subsection">
+              <h3>联系邮箱</h3>
+              <p class="muted small">用于 Access/MFA 资料登记；当前仅保存邮箱，不发送验证码。</p>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>邮箱</span>
+                  <input id="account-email" class="input" type="email" maxlength="200" placeholder="name@example.com" />
+                </label>
+                <label class="filter-field">
+                  <span>当前密码</span>
+                  <input id="account-email-password" class="input" type="password" maxlength="64" autocomplete="current-password" />
+                </label>
+                <button id="account-email-save" class="button secondary" type="button">保存邮箱</button>
+              </div>
+            </div>
+            <div class="panel-subsection mfa-account">
+              <div class="row-between">
+                <div>
+                  <h3>双因素认证（MFA）</h3>
+                  <p class="muted small">使用 Microsoft/Google Authenticator 等 TOTP 认证器；不需要短信平台。</p>
+                </div>
+                <span id="mfa-status" class="badge warn">未启用</span>
+              </div>
+              <p id="mfa-description" class="muted small">建议管理员启用 MFA。绑定后登录需要输入 6 位动态码。</p>
+              <button id="mfa-start-button" class="button secondary" type="button">绑定 MFA</button>
+              <div id="mfa-setup-box" hidden>
+                <div class="mfa-qr" id="mfa-qr"></div>
+                <p class="muted small">无法扫码时手动输入密钥：<code id="mfa-secret"></code></p>
+                <label class="field">
+                  <span>认证器 6 位动态码</span>
+                  <input id="mfa-enable-code" class="input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" />
+                </label>
+                <button id="mfa-enable-button" class="button primary" type="button">确认绑定</button>
+              </div>
+              <div id="mfa-enabled-box" hidden>
+                <p class="small">恢复码剩余：<strong id="mfa-recovery-remaining">--</strong></p>
+                <div class="dialog-grid">
+                  <label class="field">
+                    <span>当前密码</span>
+                    <input id="mfa-current-password" class="input" type="password" maxlength="64" autocomplete="current-password" />
+                  </label>
+                  <label class="field">
+                    <span>当前动态码 / 恢复码</span>
+                    <input id="mfa-current-code" class="input" inputmode="text" maxlength="20" autocomplete="one-time-code" />
+                  </label>
+                </div>
+                <button id="mfa-regenerate-button" class="button secondary" type="button">重新生成恢复码</button>
+                <button id="mfa-disable-button" class="button ghost" type="button">关闭 MFA</button>
+              </div>
+              <div id="mfa-recovery-box" hidden>
+                <p class="small"><strong>请立即保存以下恢复码。</strong>每个恢复码只能使用一次，关闭页面后不再显示。</p>
+                <pre id="mfa-recovery-codes" class="mfa-recovery-codes"></pre>
+              </div>
+              <button id="mfa-gate-continue" class="button primary" type="button" hidden>已完成，进入后台</button>
+            </div>
+            <label class="field">
+              <span>当前密码</span>
+              <input id="account-current" class="input" type="password" maxlength="64" autocomplete="current-password" />
+            </label>
+            <label class="field">
+              <span>新密码</span>
+              <input id="account-new" class="input" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 8 位" />
+            </label>
+            <label class="field">
+              <span>确认新密码</span>
+              <input id="account-confirm" class="input" type="password" maxlength="64" autocomplete="new-password" />
+            </label>
+            <button id="account-save" class="button primary block" type="button">修改密码</button>
+            <button id="account-logout-all" class="button secondary block" type="button">退出所有设备</button>
+
+          </div>
+        </section>
+
+        <section id="logins-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>登录审计</h2>
+                <p class="muted">
+                  查看成功/失败登录、IP 和客户端；同一手机号 10 分钟内失败 ≥5 次标记可疑。
+                </p>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>手机号</span>
+                <input id="login-phone" class="input" inputmode="tel" placeholder="完整手机号筛选" />
+              </label>
+              <label class="filter-field">
+                <span>结果</span>
+                <select id="login-result" class="input">
+                  <option value="">全部</option>
+                  <option value="success">成功</option>
+                  <option value="failed">失败</option>
+                  <option value="blocked">限流</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>范围</span>
+                <select id="login-days" class="input">
+                  <option value="1">近 1 天</option>
+                  <option value="7" selected>近 7 天</option>
+                  <option value="30">近 30 天</option>
+                </select>
+              </label>
+              <button id="login-refresh" class="button primary" type="button">刷新</button>
+              <button id="login-export" class="button secondary" type="button">导出 CSV</button>
+            </div>
+            <div id="login-summary" class="metric-grid"></div>
+            <div class="audit-toggle-bar">
+              <button id="login-audit-toggle" class="button secondary small-button" type="button" aria-expanded="false">
+                展开全部记录
+              </button>
+            </div>
+            <div id="login-table" class="table-wrap" hidden></div>
+          </div>
+        </section>
+
+        <section id="staff-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>机构人员账号</h2>
+                <p class="muted">
+                  创建医生/专科医师/机构管理员/医疗集团管理员/质量审计员/隐私官；人员使用手机号 + 密码登录。医疗集团管理员只能绑定医疗集团节点，站点请使用机构管理员。质量审计员和隐私官由超级管理员创建。
+                </p>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>所属机构</span>
+                <select id="staff-org" class="input"></select>
+              </label>
+              <label class="filter-field">
+                <span>姓名</span>
+                <input id="staff-name" class="input" placeholder="姓名" />
+              </label>
+              <label class="filter-field">
+                <span>手机号</span>
+                <input id="staff-phone" class="input" inputmode="tel" placeholder="13900000013" />
+              </label>
+              <label class="filter-field">
+                <span>角色</span>
+                <select id="staff-role" class="input">
+                  <option value="gp">全科医师</option>
+                  <option value="specialist">专科医师</option>
+                  <option value="org_admin">机构管理员</option>
+                  <option value="district_admin">区县管理员</option>
+                  <option value="network_admin">医疗集团管理员</option>
+                  <option value="city_admin">市级管理员</option>
+                  <option value="auditor">质量审计员</option>
+                  <option value="dpo">隐私官</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>邮箱（Access 用）</span>
+                <input id="staff-email" class="input" type="email" placeholder="doctor@example.com" />
+              </label>
+              <label class="filter-field">
+                <span>初始密码</span>
+                <input id="staff-password" class="input" type="password" maxlength="64" placeholder="至少 8 位" />
+              </label>
+              <button id="staff-create" class="button primary" type="button">新增人员</button>
+              <button id="staff-access-export" class="button secondary" type="button">导出 Access 名单</button>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>人员机构绑定</span>
+                <select id="staff-bind-user" class="input"></select>
+              </label>
+              <label class="filter-field">
+                <span>目标机构</span>
+                <select id="staff-bind-org" class="input"></select>
+              </label>
+              <button id="staff-bind" class="button secondary" type="button">保存机构绑定</button>
+            </div>
+            <p class="muted small">“设置登录密码”会直接改密码，医护用“密码登录”；“生成重置码”才是给医护“忘记密码”页面使用的一次性码。</p>
+            <div id="staff-code" class="alert success" hidden></div>
+            <div id="staff-table" class="table-wrap"></div>
+
+            <div id="sharing-agreement-panel" class="panel-subsection" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3>机构共享协议</h3>
+                  <p class="muted small">
+                    用于记录同集团、医联体/专科联盟、跨集团的数据共享关系。协议本身不替代患者授权；共管授权仍需患者同意凭证。
+                  </p>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <label class="filter-field">
+                  <span>甲方机构</span>
+                  <select id="agreement-from" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>乙方机构</span>
+                  <select id="agreement-to" class="input"></select>
+                </label>
+                <label class="filter-field">
+                  <span>协议类型</span>
+                  <select id="agreement-type" class="input">
+                    <option value="same_group">同一医疗集团</option>
+                    <option value="medical_alliance">医联体/专科联盟</option>
+                    <option value="cross_group">跨集团</option>
+                  </select>
+                </label>
+                <label class="filter-field">
+                  <span>到期日期（可选）</span>
+                  <input id="agreement-valid-to" class="input" type="date" />
+                </label>
+                <label class="filter-field">
+                  <span>备注（可选）</span>
+                  <input id="agreement-note" class="input" maxlength="500" placeholder="协议编号、责任方等" />
+                </label>
+                <button id="agreement-create" class="button primary" type="button">新增共享协议</button>
+              </div>
+              <div id="agreement-list" class="table-wrap"></div>
+
+              <div id="integration-key-panel" class="panel-subsection" hidden>
+                <div class="panel-head">
+                  <div>
+                    <h3>集成 API Key</h3>
+                    <p class="muted small">用于外部系统调用 FHIR 和 Outbox 接口。Key 只在创建时显示一次，请妥善保存。</p>
+                  </div>
+                </div>
+                <div class="filter-bar">
+                  <label class="filter-field">
+                    <span>应用名称</span>
+                    <input id="integration-key-name" class="input" maxlength="100" placeholder="如：区域卫生平台" />
+                  </label>
+                  <button id="integration-key-create" class="button primary" type="button">创建 API Key</button>
+                </div>
+                <div id="integration-key-created" class="alert success" hidden></div>
+                <div id="integration-key-list" class="table-wrap"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="partner-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>第三方健康管理机构</h2>
+                <p class="muted">
+                  API Key 只在创建时显示一次；合作方只能读取被分配患者的生活方式摘要，必须同时具备服务分配和患者授权。
+                </p>
+              </div>
+              <button id="partner-report-export" class="button secondary" type="button">
+                导出月报 CSV
+              </button>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>机构名称</span>
+                <input id="partner-name" class="input" placeholder="如：XX健康管理公司" />
+              </label>
+              <button id="partner-create" class="button primary" type="button">创建合作方</button>
+            </div>
+            <div id="partner-key" class="alert success" hidden></div>
+            <div id="partner-orgs" class="table-wrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>合作方人员</h2>
+                <p class="muted">人员使用手机号 + 验证码登录；创建后请通知本人完成首次登录。</p>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>所属机构</span>
+                <select id="member-org" class="input"></select>
+              </label>
+              <label class="filter-field">
+                <span>姓名</span>
+                <input id="member-name" class="input" placeholder="健康管理师姓名" />
+              </label>
+              <label class="filter-field">
+                <span>手机号</span>
+                <input id="member-phone" class="input" inputmode="tel" placeholder="13900000009" />
+              </label>
+              <label class="filter-field">
+                <span>角色</span>
+                <select id="member-role" class="input">
+                  <option value="health_manager">健康管理师</option>
+                  <option value="admin">机构管理员</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>初始密码</span>
+                <input id="member-password" class="input" type="password" maxlength="64" placeholder="至少 8 位" />
+              </label>
+              <button id="member-create" class="button primary" type="button">新增人员</button>
+            </div>
+            <div id="partner-members" class="table-wrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>服务分配</h2>
+                <p class="muted">分配后仍需患者在“我的 → 知情同意”中单独授权 partner_service。</p>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>患者 ID</span>
+                <input id="assignment-patient" class="input" placeholder="pat-001" />
+              </label>
+              <label class="filter-field">
+                <span>合作方</span>
+                <select id="assignment-org" class="input"></select>
+              </label>
+              <label class="filter-field">
+                <span>负责人员</span>
+                <select id="assignment-member" class="input">
+                  <option value="">机构级（不指定人员）</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>服务范围</span>
+                <select id="assignment-scope" class="input">
+                  <option value="lifestyle">仅生活方式</option>
+                  <option value="lifestyle,education">生活方式 + 教育</option>
+                  <option value="lifestyle,education,follow_up">生活方式 + 教育 + 随访</option>
+                </select>
+              </label>
+              <button id="assignment-create" class="button primary" type="button">分配患者</button>
+            </div>
+            <div id="partner-assignments" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="audit-panel" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>审计日志</h2>
+                <p class="muted">支持筛选导出审计；导出 CSV 带 UTF-8 BOM。</p>
+              </div>
+              <button id="export-audit-2" class="button secondary" type="button">
+                导出 CSV
+              </button>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-field">
+                <span>搜索</span>
+                <input id="audit-q" class="input" placeholder="动作/资源类型" />
+              </label>
+              <label class="filter-field">
+                <span>范围</span>
+                <select id="audit-export-only" class="input">
+                  <option value="">全部审计</option>
+                  <option value="1">仅导出审计</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>操作者 ID</span>
+                <input id="audit-actor" class="input" placeholder="如 usr-admin-001" />
+              </label>
+              <label class="filter-field">
+                <span>患者 ID</span>
+                <input id="audit-patient" class="input" placeholder="如 pat-001" />
+              </label>
+              <label class="filter-field">
+                <span>格式</span>
+                <select id="audit-format" class="input">
+                  <option value="">全部格式</option>
+                  <option value="csv">CSV</option>
+                  <option value="xlsx">XLSX</option>
+                  <option value="pdf">PDF</option>
+                  <option value="zip">ZIP</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>开始日期</span>
+                <input id="audit-from" class="input" type="date" />
+              </label>
+              <label class="filter-field">
+                <span>结束日期</span>
+                <input id="audit-to" class="input" type="date" />
+              </label>
+              <button id="audit-search" class="button secondary" type="button">
+                查询
+              </button>
+            </div>
+            <div class="audit-toggle-bar">
+              <button id="audit-toggle" class="button secondary small-button" type="button" aria-expanded="false">
+                展开本页记录
+              </button>
+            </div>
+            <div id="audit-table" class="table-wrap" hidden></div>
+            <div class="row-actions" style="justify-content:space-between;margin-top:12px">
+              <span id="audit-summary" class="muted small"></span>
+              <div class="row-actions">
+                <button id="audit-prev" class="button secondary small-button" type="button">上一页</button>
+                <button id="audit-next" class="button secondary small-button" type="button">下一页</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="export-approval-panel">
+            <div class="panel-head">
+              <div>
+                <h2>批量导出审批</h2>
+                <p class="muted">超过 20 位患者的批量导出需要管理员批准；批准后由申请人下载一次。</p>
+              </div>
+              <button id="export-approval-refresh" class="button secondary" type="button">刷新</button>
+            </div>
+            <div id="export-approval-list" class="table-wrap"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="patient-edit-dialog" class="patient-edit-dialog">
+      <form id="patient-edit-form">
+        <div class="panel-head">
+          <div>
+            <h2>编辑患者基本信息</h2>
+            <p class="muted small">修改手机号后，患者需要使用新手机号重新登录。</p>
+          </div>
+        </div>
+        <div id="patient-edit-error" class="alert error" hidden></div>
+        <label class="field">
+          <span>姓名</span>
+          <input id="patient-edit-name" class="input" required minlength="2" maxlength="100" />
+        </label>
+        <label class="field">
+          <span>手机号</span>
+          <input id="patient-edit-phone" class="input" inputmode="tel" required pattern="1[0-9]{10}" maxlength="11" />
+        </label>
+        <label class="field">
+          <span>身份证号（可选）</span>
+          <input id="patient-edit-id" class="input" maxlength="20" autocomplete="off" inputmode="text" placeholder="未录入；填写后用于身份证号登录" />
+          <small id="patient-edit-id-hint" class="muted tiny">仅保存哈希，不保存明文</small>
+          <small id="patient-edit-id-count" class="muted tiny">0/18 位</small>
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>性别</span>
+            <select id="patient-edit-sex" class="input">
+              <option value="unknown">未填写</option>
+              <option value="male">男</option>
+              <option value="female">女</option>
+              <option value="other">未说明</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>出生日期</span>
+            <input id="patient-edit-birth" class="input" type="date" />
+          </label>
+        </div>
+        <div class="field">
+          <span>疾病管理分类（可多选）</span>
+          <div id="patient-edit-categories" class="category-chip-row"></div>
+        </div>
+        <label class="field">
+          <span>一般管理分类（单选）</span>
+          <select id="patient-edit-general-category" class="input">
+            <option value="">未选择</option>
+            <option value="suboptimal_health">亚健康状态</option>
+            <option value="health_management">健康管理</option>
+          </select>
+          <small class="muted tiny">亚健康状态 / 健康管理与疾病管理分类互斥。</small>
+        </label>
+        <div class="field">
+          <span>服务类型</span>
+          <div class="row-actions" style="gap:14px">
+            <label class="radio-inline"><input id="patient-edit-service-free" type="radio" name="patient-edit-service-tier" value="free" checked /><span>免费</span></label>
+            <label class="radio-inline"><input id="patient-edit-service-paid" type="radio" name="patient-edit-service-tier" value="paid" /><span>付费</span></label>
+          </div>
+          <div id="patient-edit-paid-service" hidden style="margin-top:8px">
+            <select id="patient-edit-service-package" class="input"></select>
+            <select id="patient-edit-service-duration" class="input" style="margin-top:6px">
+              <option value="3">服务周期：3 个月</option>
+              <option value="6">服务周期：6 个月</option>
+              <option value="12">服务周期：12 个月</option>
+            </select>
+          </div>
+        </div>
+        <label class="field">
+          <span>所属机构</span>
+          <select id="patient-edit-org" class="input"></select>
+        </label>
+        <div class="row-actions" style="justify-content:flex-end;margin-top:16px">
+          <button id="patient-edit-cancel" class="button secondary" type="button">取消</button>
+          <button id="patient-edit-save" class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="family-member-dialog" class="patient-edit-dialog family-member-dialog">
+      <form id="family-member-form">
+        <div class="panel-head">
+          <div>
+            <h2>家庭成员信息</h2>
+            <p id="family-member-meta" class="muted small"></p>
+          </div>
+          <button id="family-member-close" class="icon-btn" type="button" aria-label="关闭">×</button>
+        </div>
+        <div id="family-member-error" class="alert error" hidden></div>
+        <label class="field">
+          <span>姓名</span>
+          <input id="family-member-name" class="input" required minlength="2" maxlength="100" />
+        </label>
+        <label class="field">
+          <span>与本人关系</span>
+          <input id="family-member-relationship" class="input" list="family-relationship-options" maxlength="20" />
+          <datalist id="family-relationship-options">
+            <option value="本人"></option>
+            <option value="配偶"></option>
+            <option value="父亲"></option>
+            <option value="母亲"></option>
+            <option value="子女"></option>
+            <option value="兄弟姐妹"></option>
+            <option value="其他"></option>
+          </datalist>
+          <small id="family-member-relationship-hint" class="muted tiny">家庭本人的关系不可修改。</small>
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>性别</span>
+            <select id="family-member-sex" class="input">
+              <option value="unknown">未填写</option>
+              <option value="male">男</option>
+              <option value="female">女</option>
+              <option value="other">未说明</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>出生日期</span>
+            <input id="family-member-birth" class="input" type="date" />
+          </label>
+        </div>
+        <div class="field">
+          <span>疾病管理分类（可多选）</span>
+          <div id="family-member-categories" class="category-chip-row"></div>
+        </div>
+        <label class="field">
+          <span>一般管理分类（单选）</span>
+          <select id="family-member-general-category" class="input">
+            <option value="">未选择</option>
+            <option value="suboptimal_health">亚健康状态</option>
+            <option value="health_management">健康管理</option>
+          </select>
+          <small class="muted tiny">亚健康状态 / 健康管理与疾病管理分类互斥。</small>
+        </label>
+        <label class="field">
+          <span>联系电话</span>
+          <input id="family-member-phone" class="input" inputmode="tel" maxlength="11" placeholder="11 位手机号" />
+        </label>
+        <div class="field">
+          <span>服务类型</span>
+          <div class="row-actions" style="gap:14px">
+            <label class="radio-inline"><input id="family-member-service-free" type="radio" name="family-member-service-tier" value="free" checked /><span>免费</span></label>
+            <label class="radio-inline"><input id="family-member-service-paid" type="radio" name="family-member-service-tier" value="paid" /><span>付费</span></label>
+          </div>
+          <div id="family-member-paid-service" hidden style="margin-top:8px">
+            <select id="family-member-service-package" class="input"></select>
+            <select id="family-member-service-duration" class="input" style="margin-top:6px">
+              <option value="3">服务周期：3 个月</option>
+              <option value="6">服务周期：6 个月</option>
+              <option value="12">服务周期：12 个月</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-actions" style="justify-content:flex-end;margin-top:16px">
+          <button id="family-member-cancel" class="button secondary" type="button">取消</button>
+          <button id="family-member-save" class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="staff-edit-dialog" class="patient-edit-dialog">
+      <form id="staff-edit-form">
+        <div class="panel-head">
+          <div>
+            <h2>编辑机构人员资料</h2>
+            <p class="muted small">机构管理员可维护本机构普通人员；机构管理员账号仅超级管理员可维护。</p>
+          </div>
+        </div>
+        <div id="staff-edit-error" class="alert error" hidden></div>
+        <label class="field">
+          <span>姓名</span>
+          <input id="staff-edit-name" class="input" required minlength="2" maxlength="100" />
+        </label>
+        <label class="field">
+          <span>手机号</span>
+          <input id="staff-edit-phone" class="input" inputmode="tel" required pattern="1[3-9][0-9]{9}" maxlength="11" />
+        </label>
+        <label class="field">
+          <span>邮箱（Access 用）</span>
+          <input id="staff-edit-email" class="input" type="email" maxlength="200" placeholder="可留空" />
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>角色</span>
+            <input id="staff-edit-role" class="input" disabled />
+          </label>
+          <label class="field">
+            <span>所属机构</span>
+            <select id="staff-edit-org" class="input"></select>
+          </label>
+        </div>
+        <label id="staff-edit-mfa-field" class="dialog-check" hidden>
+          <input id="staff-edit-mfa-required" type="checkbox" /> 要求该管理员启用 MFA
+        </label>
+        <p id="staff-edit-mfa-hint" class="muted small" hidden>
+          开启后本人下次登录需自行绑定 TOTP；关闭会清除其 MFA 密钥、恢复码并撤销旧会话。超级管理员不能关闭 MFA。
+        </p>
+        <div class="row-actions" style="justify-content:flex-end;margin-top:16px">
+          <button id="staff-edit-cancel" class="button secondary" type="button">取消</button>
+          <button id="staff-edit-save" class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./vendor/qrcode.js?v=20261211e"></script>
+    <script src="./vendor/qrcode_UTF8.js?v=20261211e"></script>
+    <script src="./app.js?v=20261211o"></script>
+    <footer class="app-footer"><span>© 2026 顺心健康 版权所有</span><span>慢病管理系统基于浙江大学CN112397173 A专利架构进行研发</span></footer>
+  </body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,2736 @@
+{
+  "meta": {
+    "generatedAt": "2026-10-30T16:46:27.898Z",
+    "synthetic": true,
+    "warning": "合成数据，仅用于开发/演示，不是真实患者。禁止替换为真实个人信息。",
+    "region": "广州市天河区",
+    "timezone": "Asia/Shanghai",
+    "timezoneNote": "广州使用 Asia/Shanghai（UTC+8，无夏令时）。",
+    "adminHierarchy": "市卫健 → 区卫健 → 三级 → 二级 → 一级",
+    "businessHierarchy": "三级 → 二级 → 一级",
+    "businessParentMapping": "reasoned_default_group_lead；13 家社区由集团总医院直管，待集团确认",
+    "baseDate": "2026-10-20T00:00:00.000Z",
+    "version": "0.4.0"
+  },
+  "organizations": [
+    {
+      "id": "dbd4f135-f938-4b83-9093-fb1166605ce7",
+      "type": "health_authority",
+      "adminLevel": "city_health",
+      "businessLevel": null,
+      "adminParentId": null,
+      "businessParentId": null,
+      "name": "广州市卫生健康委员会（演示）",
+      "shortName": "市卫健",
+      "regionCode": "440100"
+    },
+    {
+      "id": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "type": "health_authority",
+      "adminLevel": "district_health",
+      "businessLevel": null,
+      "adminParentId": "dbd4f135-f938-4b83-9093-fb1166605ce7",
+      "businessParentId": null,
+      "name": "广州市天河区卫生健康局（演示）",
+      "shortName": "区卫健",
+      "regionCode": "440106"
+    },
+    {
+      "id": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "type": "hospital",
+      "adminLevel": "tertiary",
+      "businessLevel": "tertiary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": null,
+      "name": "暨南大学附属第一医院（广州天河区城市医疗集团总医院）",
+      "shortName": "暨大附一",
+      "regionCode": "440106",
+      "isPlaceholder": false
+    },
+    {
+      "id": "8a9c8c12-6d7f-4446-91c9-56752ff0b6ec",
+      "type": "hospital",
+      "adminLevel": "secondary",
+      "businessLevel": "secondary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "configured_reference",
+      "name": "广州市天河区人民医院",
+      "shortName": "天河区人民医院",
+      "regionCode": "440106",
+      "isPlaceholder": false
+    },
+    {
+      "id": "9c5a9da9-38e8-4234-bb52-7a54fdde61ee",
+      "type": "hospital",
+      "adminLevel": "secondary",
+      "businessLevel": "secondary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "configured_reference",
+      "name": "广州市天河区中医院",
+      "shortName": "天河区中医院",
+      "regionCode": "440106",
+      "isPlaceholder": false
+    },
+    {
+      "id": "cbe459b9-8c8f-457b-88eb-323c20fd0b61",
+      "type": "hospital",
+      "adminLevel": "secondary",
+      "businessLevel": "secondary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "configured_reference",
+      "name": "广州市天河区妇幼保健院",
+      "shortName": "天河区妇幼保健院",
+      "regionCode": "440106",
+      "isPlaceholder": false
+    },
+    {
+      "id": "1e61db8d-d1da-4a06-94ab-1169b47b9c87",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区沙河街道社区卫生服务中心",
+      "shortName": "沙河社区",
+      "address": "天河区先烈东横路10号4楼",
+      "phone": "13360564838",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "55239492-ee7a-4271-bf18-642419a4c121",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区五山街道社区卫生服务中心",
+      "shortName": "五山社区",
+      "address": "天河区五山街岳洲路22号",
+      "phone": "020-85282686",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "dc8ddcb6-1669-4e21-993c-bd754fcbecf8",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区车陂街道社区卫生服务中心",
+      "shortName": "车陂社区",
+      "address": "天河区旭景西街194号",
+      "phone": "020-82315957转8038",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "fada433e-c248-47cf-b3ae-143a0c9aafd3",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区石牌街道社区卫生服务中心",
+      "shortName": "石牌社区",
+      "address": "天河区天河北路571号",
+      "phone": "020-62866120",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "4072957f-27bf-4a83-8796-b232d21f0d27",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区天河南街道社区卫生服务中心",
+      "shortName": "天河南社区",
+      "address": "天河区黄埔大道西179号",
+      "phone": "020-82409200",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "c920c8cf-1977-49c8-bb0f-2b3b9f00a93f",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区林和街道社区卫生服务中心",
+      "shortName": "林和社区",
+      "address": "天河区天河北路382号",
+      "phone": "18902308319",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "45356a52-b1b8-4306-8dde-69763c6e2a27",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区沙东街道社区卫生服务中心",
+      "shortName": "沙东社区",
+      "address": "天河区广州大道北619号",
+      "phone": "020-83072419",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "27beb2bf-183d-45cc-b6b4-2ed85bde6036",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区棠下街道社区卫生服务中心",
+      "shortName": "棠下社区",
+      "address": "天河区棠下街棠下涌东路3号",
+      "phone": "020-89915841",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "84e6ba0c-fe86-4190-bd37-821109a7b864",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区棠下街道第二社区卫生服务中心",
+      "shortName": "棠下第二社区",
+      "address": "天河区中山大道西枫叶路天乐径2-1",
+      "phone": "020-38471779转8034",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "43801257-91ce-44f9-866e-0b1edb59dc7a",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区天园街道社区卫生服务中心",
+      "shortName": "天园社区",
+      "address": "天河区中山大道190号骏景花园和风街3号",
+      "phone": "18028886631",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "3aba6bff-f0da-4e7a-a2c8-1f48f9a1b3f2",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区冼村街道社区卫生服务中心",
+      "shortName": "冼村社区",
+      "address": "天河区兴盛路10号",
+      "phone": "020-37067528",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "ff9a7f62-d9f8-47e5-ac23-60e9539ebdf0",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区猎德街道社区卫生服务中心",
+      "shortName": "猎德社区",
+      "address": "天河区猎德街海文路9号1-3层（临江大道与猎德大道交汇处）",
+      "phone": "020-31035000",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "aa5729a9-e789-400d-972d-79e0fd31b607",
+      "type": "primary_care",
+      "adminLevel": "primary",
+      "businessLevel": "primary",
+      "adminParentId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "parentStatus": "reasoned_default_supervision",
+      "businessParentStatus": "reasoned_default_group_lead",
+      "name": "广州市天河区前进街道社区卫生服务中心",
+      "shortName": "前进社区",
+      "address": "天河区前进街桃园中路278号",
+      "phone": "020-32051519",
+      "phoneStatus": "from_2025_delay_clinic_notice",
+      "regionCode": "440106",
+      "isPlaceholder": false,
+      "source": "docs/14-tianhe-community-health-centers.md"
+    },
+    {
+      "id": "ad5550fe-3443-4837-954e-0d991b190710",
+      "type": "department",
+      "adminLevel": null,
+      "businessLevel": null,
+      "adminParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "name": "心内科",
+      "regionCode": "440106"
+    },
+    {
+      "id": "35107f17-8d46-471d-970c-c03ce3013c60",
+      "type": "department",
+      "adminLevel": null,
+      "businessLevel": null,
+      "adminParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "name": "内分泌科",
+      "regionCode": "440106"
+    },
+    {
+      "id": "3d7d941d-c1f4-4d9c-a59e-df3f17a042fe",
+      "type": "department",
+      "adminLevel": null,
+      "businessLevel": null,
+      "adminParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "name": "肾内科",
+      "regionCode": "440106"
+    },
+    {
+      "id": "9d77c992-60b2-4a96-b014-b8abe2a6dfd9",
+      "type": "department",
+      "adminLevel": null,
+      "businessLevel": null,
+      "adminParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "businessParentId": "3a9be0bd-0bb7-40fd-984a-419839425201",
+      "name": "药学部",
+      "regionCode": "440106"
+    },
+    {
+      "id": "47f62d5f-48ed-4f0d-bbf7-90a4414272ce",
+      "type": "department",
+      "adminLevel": null,
+      "businessLevel": null,
+      "adminParentId": "1e61db8d-d1da-4a06-94ab-1169b47b9c87",
+      "businessParentId": "1e61db8d-d1da-4a06-94ab-1169b47b9c87",
+      "name": "全科诊室（沙河社区）",
+      "regionCode": "440106"
+    },
+    {
+      "id": "c7d27a92-6d6f-49ed-a378-296b80c8c8c3",
+      "type": "department",
+      "adminLevel": null,
+      "businessLevel": null,
+      "adminParentId": "1e61db8d-d1da-4a06-94ab-1169b47b9c87",
+      "businessParentId": "1e61db8d-d1da-4a06-94ab-1169b47b9c87",
+      "name": "慢病健康管理中心（沙河社区）",
+      "regionCode": "440106"
+    }
+  ],
+  "users": [
+    {
+      "id": "7ad479ab-7791-40d8-b09a-228aa39fe535",
+      "name": "李医生",
+      "role": "gp",
+      "orgId": "47f62d5f-48ed-4f0d-bbf7-90a4414272ce",
+      "title": "主治医师",
+      "specialty": "全科",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "f50bb4c5-612f-40ff-b489-515e0183fff9",
+      "name": "张医生",
+      "role": "specialist",
+      "orgId": "ad5550fe-3443-4837-954e-0d991b190710",
+      "title": "副主任医师",
+      "specialty": "心内科",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "5cb8f085-816a-4aa1-a065-9ee2b6314470",
+      "name": "陈医生",
+      "role": "specialist",
+      "orgId": "35107f17-8d46-471d-970c-c03ce3013c60",
+      "title": "主任医师",
+      "specialty": "内分泌",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "560dfd3b-482c-4a13-8585-9c739f5a9e38",
+      "name": "王医生",
+      "role": "specialist",
+      "orgId": "3d7d941d-c1f4-4d9c-a59e-df3f17a042fe",
+      "title": "副主任医师",
+      "specialty": "肾内科",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "24cae909-cd3f-458c-a865-30fa36697a6e",
+      "name": "赵老师",
+      "role": "health_manager",
+      "orgId": "c7d27a92-6d6f-49ed-a378-296b80c8c8c3",
+      "title": "健康管理师",
+      "specialty": "慢病管理",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "719bc409-721e-4179-97b9-5925350cc179",
+      "name": "周老师",
+      "role": "health_manager",
+      "orgId": "c7d27a92-6d6f-49ed-a378-296b80c8c8c3",
+      "title": "慢病护士",
+      "specialty": "护理",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "ddf5a700-6831-4515-9514-100e1cd395ef",
+      "name": "孙药师",
+      "role": "pharmacist",
+      "orgId": "9d77c992-60b2-4a96-b014-b8abe2a6dfd9",
+      "title": "主管药师",
+      "specialty": "临床药学",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "647b954e-506b-4b0b-9c2e-bd9bae50d4b3",
+      "name": "钱管理员",
+      "role": "org_admin",
+      "orgId": "1e61db8d-d1da-4a06-94ab-1169b47b9c87",
+      "title": "机构信息管理员",
+      "specialty": "管理",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "6fa7e115-f427-411a-a47f-7d10f36cab24",
+      "name": "天河区卫健管理员（演示）",
+      "role": "region_admin",
+      "orgId": "c7dcee90-dbbd-4ed0-9669-f42ebd7ce470",
+      "title": "区级管理员",
+      "specialty": "卫生管理",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "8e2be1c6-9cb7-4757-8cd9-17caee1867d7",
+      "name": "广州市卫健管理员（演示）",
+      "role": "region_admin",
+      "orgId": "dbd4f135-f938-4b83-9093-fb1166605ce7",
+      "title": "市级管理员",
+      "specialty": "卫生管理",
+      "phoneMasked": "138****0000",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "3b112dd2-544d-490e-8411-3b153e5d31a1",
+      "name": "张*",
+      "role": "patient",
+      "orgId": "1e61db8d-d1da-4a06-94ab-1169b47b9c87",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "2237f2fe-c97f-4832-86f5-ba298f45f0a2",
+      "name": "李*",
+      "role": "patient",
+      "orgId": "55239492-ee7a-4271-bf18-642419a4c121",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "892812d1-02c6-43c3-8476-22830e2d5d81",
+      "name": "王*",
+      "role": "patient",
+      "orgId": "dc8ddcb6-1669-4e21-993c-bd754fcbecf8",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "5a071a99-2515-4cf2-b6f7-2df0dae9f57d",
+      "name": "陈*",
+      "role": "patient",
+      "orgId": "fada433e-c248-47cf-b3ae-143a0c9aafd3",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "5de8d85a-7de7-48ca-9c0a-6dd3f7258b4e",
+      "name": "刘*",
+      "role": "patient",
+      "orgId": "4072957f-27bf-4a83-8796-b232d21f0d27",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "ecfd4c97-57cd-430a-a286-d70679a94855",
+      "name": "赵*",
+      "role": "patient",
+      "orgId": "c920c8cf-1977-49c8-bb0f-2b3b9f00a93f",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "16f41c26-e2f3-4c16-b4da-cd33c09ab02c",
+      "name": "周*",
+      "role": "patient",
+      "orgId": "45356a52-b1b8-4306-8dde-69763c6e2a27",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "9bd59479-d7b8-4c91-8c41-c712b5c8d9e7",
+      "name": "吴*",
+      "role": "patient",
+      "orgId": "27beb2bf-183d-45cc-b6b4-2ed85bde6036",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "465fa244-180b-4a57-9fab-ae1242e80ecf",
+      "name": "郑*",
+      "role": "patient",
+      "orgId": "84e6ba0c-fe86-4190-bd37-821109a7b864",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "e7341db9-97a9-4d2d-9244-0f3bccad94c7",
+      "name": "孙*",
+      "role": "patient",
+      "orgId": "43801257-91ce-44f9-866e-0b1edb59dc7a",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "e492b15d-0ef1-4cd6-a53a-05ed4f35e4bd",
+      "name": "何*",
+      "role": "patient",
+      "orgId": "3aba6bff-f0da-4e7a-a2c8-1f48f9a1b3f2",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "65820b0b-d40a-4579-98e5-118e2a88d9aa",
+      "name": "冯*",
+      "role": "patient",
+      "orgId": "ff9a7f62-d9f8-47e5-ac23-60e9539ebdf0",
+      "phoneMasked": "139****0000",
+      "status": "active",
+      "mfaEnabled": false
+    }
+  ],
+  "patients": [
+    {
+      "id": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "userId": "3b112dd2-544d-490e-8411-3b153e5d31a1",
+      "mrn": "BJ00001",
+      "displayName": "张*",
+      "sex": "male",
+      "birthYear": 1968,
+      "age": 58,
+      "regionCode": "440106",
+      "primaryOrgId": "1e61db8d-d1da-4a06-94ab-1169b47b9c87",
+      "status": "active",
+      "riskLevel": "very_high",
+      "diseases": [
+        "hypertension",
+        "type_2_diabetes",
+        "chronic_kidney_disease"
+      ],
+      "scenario": "多病共管：高血压+T2DM+CKD G3a，eGFR 28，二甲双胍复核",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "userId": "2237f2fe-c97f-4832-86f5-ba298f45f0a2",
+      "mrn": "BJ00002",
+      "displayName": "李*",
+      "sex": "female",
+      "birthYear": 1960,
+      "age": 66,
+      "regionCode": "440106",
+      "primaryOrgId": "55239492-ee7a-4271-bf18-642419a4c121",
+      "status": "active",
+      "riskLevel": "high",
+      "diseases": [
+        "hypertension"
+      ],
+      "scenario": "重度血压升高但无症状，S1 复测",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "userId": "892812d1-02c6-43c3-8476-22830e2d5d81",
+      "mrn": "BJ00003",
+      "displayName": "王*",
+      "sex": "male",
+      "birthYear": 1964,
+      "age": 62,
+      "regionCode": "440106",
+      "primaryOrgId": "dc8ddcb6-1669-4e21-993c-bd754fcbecf8",
+      "status": "active",
+      "riskLevel": "very_high",
+      "diseases": [
+        "hypertension",
+        "coronary_heart_disease"
+      ],
+      "scenario": "高血压 + 胸痛 30 分钟，S0 急症",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "579af6ed-a5c5-4cff-b90e-31428f4515fe",
+      "userId": "5a071a99-2515-4cf2-b6f7-2df0dae9f57d",
+      "mrn": "BJ00004",
+      "displayName": "陈*",
+      "sex": "female",
+      "birthYear": 1981,
+      "age": 45,
+      "regionCode": "440106",
+      "primaryOrgId": "fada433e-c248-47cf-b3ae-143a0c9aafd3",
+      "status": "active",
+      "riskLevel": "moderate",
+      "diseases": [
+        "type_2_diabetes"
+      ],
+      "scenario": "低血糖 3.2 mmol/L，使用胰岛素",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "d82075e2-157c-4384-b904-7d70dd593ea8",
+      "userId": "5de8d85a-7de7-48ca-9c0a-6dd3f7258b4e",
+      "mrn": "BJ00005",
+      "displayName": "刘*",
+      "sex": "male",
+      "birthYear": 1956,
+      "age": 70,
+      "regionCode": "440106",
+      "primaryOrgId": "4072957f-27bf-4a83-8796-b232d21f0d27",
+      "status": "active",
+      "riskLevel": "high",
+      "diseases": [
+        "copd"
+      ],
+      "scenario": "COPD 急性加重，SpO2 86%",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "userId": "ecfd4c97-57cd-430a-a286-d70679a94855",
+      "mrn": "BJ00006",
+      "displayName": "赵*",
+      "sex": "female",
+      "birthYear": 1951,
+      "age": 75,
+      "regionCode": "440106",
+      "primaryOrgId": "c920c8cf-1977-49c8-bb0f-2b3b9f00a93f",
+      "status": "active",
+      "riskLevel": "very_high",
+      "diseases": [
+        "heart_failure",
+        "hypertension"
+      ],
+      "scenario": "心衰 3 天体重 +2.5 kg，气促",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "5dde7679-244d-447a-8187-5f7b45a2dbbf",
+      "userId": "16f41c26-e2f3-4c16-b4da-cd33c09ab02c",
+      "mrn": "BJ00007",
+      "displayName": "周*",
+      "sex": "male",
+      "birthYear": 1958,
+      "age": 68,
+      "regionCode": "440106",
+      "primaryOrgId": "45356a52-b1b8-4306-8dde-69763c6e2a27",
+      "status": "active",
+      "riskLevel": "very_high",
+      "diseases": [
+        "stroke",
+        "atrial_fibrillation"
+      ],
+      "scenario": "卒中二级预防，漏服抗凝药",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "userId": "9bd59479-d7b8-4c91-8c41-c712b5c8d9e7",
+      "mrn": "BJ00008",
+      "displayName": "吴*",
+      "sex": "female",
+      "birthYear": 1974,
+      "age": 52,
+      "regionCode": "440106",
+      "primaryOrgId": "27beb2bf-183d-45cc-b6b4-2ed85bde6036",
+      "status": "active",
+      "riskLevel": "high",
+      "diseases": [
+        "obesity",
+        "hypertension",
+        "dyslipidemia"
+      ],
+      "scenario": "肥胖+脂肪肝+高血压，体重管理",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "userId": "465fa244-180b-4a57-9fab-ae1242e80ecf",
+      "mrn": "BJ00009",
+      "displayName": "郑*",
+      "sex": "male",
+      "birthYear": 1946,
+      "age": 80,
+      "regionCode": "440106",
+      "primaryOrgId": "84e6ba0c-fe86-4190-bd37-821109a7b864",
+      "status": "active",
+      "riskLevel": "very_high",
+      "diseases": [
+        "hypertension",
+        "chronic_kidney_disease"
+      ],
+      "scenario": "80 岁多重用药+跌倒史",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "userId": "e7341db9-97a9-4d2d-9244-0f3bccad94c7",
+      "mrn": "BJ00010",
+      "displayName": "孙*",
+      "sex": "female",
+      "birthYear": 1990,
+      "age": 36,
+      "regionCode": "440106",
+      "primaryOrgId": "43801257-91ce-44f9-866e-0b1edb59dc7a",
+      "status": "active",
+      "riskLevel": "very_high",
+      "diseases": [
+        "pregnancy_hypertension"
+      ],
+      "scenario": "妊娠期高血压，头痛，S0 产科急诊",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "userId": "e492b15d-0ef1-4cd6-a53a-05ed4f35e4bd",
+      "mrn": "BJ00011",
+      "displayName": "何*",
+      "sex": "male",
+      "birthYear": 1976,
+      "age": 50,
+      "regionCode": "440106",
+      "primaryOrgId": "3aba6bff-f0da-4e7a-a2c8-1f48f9a1b3f2",
+      "status": "active",
+      "riskLevel": "very_high",
+      "diseases": [
+        "chronic_kidney_disease",
+        "hypertension"
+      ],
+      "scenario": "CKD G4，K+ 6.2，S0",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "userId": "65820b0b-d40a-4579-98e5-118e2a88d9aa",
+      "mrn": "BJ00012",
+      "displayName": "冯*",
+      "sex": "female",
+      "birthYear": 1969,
+      "age": 57,
+      "regionCode": "440106",
+      "primaryOrgId": "ff9a7f62-d9f8-47e5-ac23-60e9539ebdf0",
+      "status": "paused",
+      "riskLevel": "high",
+      "diseases": [
+        "hypertension",
+        "type_2_diabetes"
+      ],
+      "scenario": "撤回共享同意，权限/审计演示",
+      "synthetic": true,
+      "consents": [
+        {
+          "purpose": "care",
+          "version": "v1",
+          "grantedAt": "2026-06-22T00:00:00.000Z",
+          "revokedAt": "2026-10-18T00:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "26a647b2-88b2-42bd-8847-54681a250d9c",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "code": "hypertension",
+      "codeSystem": "internal",
+      "display": "高血压",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "76d0f433-2ee1-4f81-a812-3e6b4bf6d1b6",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "code": "type_2_diabetes",
+      "codeSystem": "internal",
+      "display": "2型糖尿病",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "f6cb12a6-7d5c-4d3f-ab5b-4fb5bc8ffeb0",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "code": "chronic_kidney_disease",
+      "codeSystem": "internal",
+      "display": "慢性肾脏病",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "3b531bd1-7dcf-4ace-861d-9ff568fca57d",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "code": "hypertension",
+      "codeSystem": "internal",
+      "display": "高血压",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "61f20d07-be25-45f1-8f76-9eb490380cbc",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "code": "hypertension",
+      "codeSystem": "internal",
+      "display": "高血压",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "d17594c8-acfe-4408-9f8d-bf84b34c7086",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "code": "coronary_heart_disease",
+      "codeSystem": "internal",
+      "display": "冠心病",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "7be06abf-900b-4c97-9df9-6365f7b6be96",
+      "patientId": "579af6ed-a5c5-4cff-b90e-31428f4515fe",
+      "code": "type_2_diabetes",
+      "codeSystem": "internal",
+      "display": "2型糖尿病",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "d984daf8-ed29-42f0-93f2-ac8500ea4a28",
+      "patientId": "d82075e2-157c-4384-b904-7d70dd593ea8",
+      "code": "copd",
+      "codeSystem": "internal",
+      "display": "慢性阻塞性肺疾病",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "c64a9c06-0e4d-446c-9486-1c719ba16f77",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "code": "heart_failure",
+      "codeSystem": "internal",
+      "display": "心力衰竭",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "3cb880e3-39ed-4193-898e-c18f0b38d6db",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "code": "hypertension",
+      "codeSystem": "internal",
+      "display": "高血压",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "26382f5e-9bae-4763-924a-25703ea66329",
+      "patientId": "5dde7679-244d-447a-8187-5f7b45a2dbbf",
+      "code": "stroke",
+      "codeSystem": "internal",
+      "display": "脑卒中",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "247845ca-61ab-48c5-9f2d-5f4e64a51b31",
+      "patientId": "5dde7679-244d-447a-8187-5f7b45a2dbbf",
+      "code": "atrial_fibrillation",
+      "codeSystem": "internal",
+      "display": "心房颤动",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "983daa8f-0e0c-41bb-a52e-bd07c4e92e1c",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "code": "obesity",
+      "codeSystem": "internal",
+      "display": "肥胖症",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "b2207b33-21b8-4e1f-aad6-9a9b68dbf518",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "code": "hypertension",
+      "codeSystem": "internal",
+      "display": "高血压",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "f3420866-5054-4bbc-9e0b-9d0040493388",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "code": "dyslipidemia",
+      "codeSystem": "internal",
+      "display": "血脂异常",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "52533b2a-23cd-451b-8e69-9bc936ee6c4c",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "code": "hypertension",
+      "codeSystem": "internal",
+      "display": "高血压",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "53583244-b78d-4574-a138-bf829d47e06f",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "code": "chronic_kidney_disease",
+      "codeSystem": "internal",
+      "display": "慢性肾脏病",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "94f66dbf-1dae-4907-a23a-42d252669926",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "code": "pregnancy_hypertension",
+      "codeSystem": "internal",
+      "display": "妊娠期高血压",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "2c559bb0-076d-47da-9836-6d3af8ae943d",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "code": "chronic_kidney_disease",
+      "codeSystem": "internal",
+      "display": "慢性肾脏病",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "fb51580e-3329-4d18-ad65-c98a0d42e313",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "code": "hypertension",
+      "codeSystem": "internal",
+      "display": "高血压",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "21c7e755-24d8-4392-b8a0-18f17e2d0c66",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "code": "hypertension",
+      "codeSystem": "internal",
+      "display": "高血压",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    },
+    {
+      "id": "f1257980-5283-41a1-8f7c-39dce83cb437",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "code": "type_2_diabetes",
+      "codeSystem": "internal",
+      "display": "2型糖尿病",
+      "status": "active",
+      "confirmedAt": "2026-07-12T00:00:00.000Z"
+    }
+  ],
+  "observations": [
+    {
+      "id": "00dcc9ed-ac3e-4666-adff-d98de5230cfa",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-06T00:10:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "systolic": 162,
+        "diastolic": 98,
+        "pulse": 72
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "06f1e2b4-3760-4600-8553-b786f5eb8e44",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-08T00:11:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 156,
+        "diastolic": 95,
+        "pulse": 73
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "a444fa8f-d9df-4334-b329-4a0c125d94fa",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-10T00:12:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 156,
+        "diastolic": 95,
+        "pulse": 74
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "8c97493a-3bac-4f47-bd6a-24ee63b4e578",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-12T00:13:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 162,
+        "diastolic": 98,
+        "pulse": 75
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "ad962d34-0569-4a6f-9ada-cbcec5f38343",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-14T00:14:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 156,
+        "diastolic": 95,
+        "pulse": 76
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "2b2bb62e-cba7-43c1-9d86-a37983942890",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-16T00:15:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 156,
+        "diastolic": 95,
+        "pulse": 77
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "c9f04d68-8da2-4d9a-aa52-e56cb79aebf5",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-18T00:16:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 162,
+        "diastolic": 98,
+        "pulse": 78
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "b2f1c4d0-4c36-49c2-a61b-e4d9489c9895",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-20T00:17:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 156,
+        "diastolic": 95,
+        "pulse": 79
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "46d461fb-0416-4a14-b1a8-e15bd70654d2",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "glucose",
+      "measuredAt": "2026-10-19T23:30:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "value": 9.6,
+        "unit": "mmol/L",
+        "kind": "postprandial_2h"
+      }
+    },
+    {
+      "id": "033f9654-1848-4c26-ab2a-634d42195239",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-06T00:10:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "systolic": 186,
+        "diastolic": 110,
+        "pulse": 72
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "cab9382b-a738-4484-b025-e89246a1ece5",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-08T00:11:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 180,
+        "diastolic": 107,
+        "pulse": 73
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "0d03d4e7-1a6b-4809-8c60-0a2fd6c1e087",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-10T00:12:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 180,
+        "diastolic": 107,
+        "pulse": 74
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "f5221c74-d73e-4b06-bbca-49782dbc2b29",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-12T00:13:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 186,
+        "diastolic": 110,
+        "pulse": 75
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "1223468a-cf88-4999-937e-250d464cf58c",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-14T00:14:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 180,
+        "diastolic": 107,
+        "pulse": 76
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "4f90ad38-f806-4656-8cfa-23dc6050356d",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-16T00:15:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 180,
+        "diastolic": 107,
+        "pulse": 77
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "3d4e9eba-e85d-493a-a231-6f14611ba3f3",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-18T00:16:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 186,
+        "diastolic": 110,
+        "pulse": 78
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "fd5fcfff-f8b2-4214-9618-b379862efdad",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-20T00:17:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 180,
+        "diastolic": 107,
+        "pulse": 79
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "ac8c5fe3-2963-439c-8469-dd188cab9efc",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-06T00:10:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "systolic": 180,
+        "diastolic": 106,
+        "pulse": 72
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "e0183ae8-2398-464a-badd-ab8ff7c4561c",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-08T00:11:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 174,
+        "diastolic": 103,
+        "pulse": 73
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "99a8e68d-a755-4664-a9d8-3c65bea6c5b3",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-10T00:12:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 174,
+        "diastolic": 103,
+        "pulse": 74
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "ebfa8968-f6a2-4fec-98bf-0b3966e0d60c",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-12T00:13:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 180,
+        "diastolic": 106,
+        "pulse": 75
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "1aa7c8b3-14ac-4c09-9e01-54aa0868f785",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-14T00:14:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 174,
+        "diastolic": 103,
+        "pulse": 76
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "ccb083b5-2195-4a8c-a661-905c9b7f20bc",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-16T00:15:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 174,
+        "diastolic": 103,
+        "pulse": 77
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "c9dd25d7-fd4c-4e26-8a55-a07288475720",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-18T00:16:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 180,
+        "diastolic": 106,
+        "pulse": 78
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "f917c503-f787-421a-8e46-a615e8634b03",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-20T00:17:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 174,
+        "diastolic": 103,
+        "pulse": 79
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "608f5265-bbd9-4d9a-ad85-a5276800684d",
+      "patientId": "579af6ed-a5c5-4cff-b90e-31428f4515fe",
+      "type": "glucose",
+      "measuredAt": "2026-10-19T23:30:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "value": 3.2,
+        "unit": "mmol/L",
+        "kind": "fasting"
+      }
+    },
+    {
+      "id": "fad95084-0761-4da3-ac0f-9bed189c59ac",
+      "patientId": "d82075e2-157c-4384-b904-7d70dd593ea8",
+      "type": "spo2",
+      "measuredAt": "2026-10-20T01:05:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "spo2": 86,
+        "pulse": 96
+      }
+    },
+    {
+      "id": "9a47d84a-24a8-4912-862a-2e453f0bf365",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-06T00:10:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "systolic": 142,
+        "diastolic": 84,
+        "pulse": 72
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "c8489634-dd3a-4a3e-85af-9be5884037bc",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-08T00:11:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 136,
+        "diastolic": 81,
+        "pulse": 73
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "da5e32ad-00c1-41a9-a489-ab4762b37344",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-10T00:12:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 136,
+        "diastolic": 81,
+        "pulse": 74
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "feb20f45-f07f-44ee-8a91-465b89044fe1",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-12T00:13:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 142,
+        "diastolic": 84,
+        "pulse": 75
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "388ede6a-bfe2-40d6-81c2-dba50dcf68c1",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-14T00:14:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 136,
+        "diastolic": 81,
+        "pulse": 76
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "bda37229-1143-48ee-866e-0b512c003650",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-16T00:15:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 136,
+        "diastolic": 81,
+        "pulse": 77
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "231b7f64-da1e-4f12-9a9f-508be1932bae",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-18T00:16:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 142,
+        "diastolic": 84,
+        "pulse": 78
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "1d44b7fd-279d-4df3-b58d-fe3edacb5295",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-20T00:17:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 136,
+        "diastolic": 81,
+        "pulse": 79
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "713e7d75-49bd-47d5-a28b-55adadbbf9cf",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "weight",
+      "measuredAt": "2026-10-16T23:00:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "weightKg": 64.5,
+        "waistCm": 92
+      }
+    },
+    {
+      "id": "4a84f501-5bb2-4436-8947-f9759457f4a7",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "weight",
+      "measuredAt": "2026-10-17T23:00:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "weightKg": 63.666666666666664,
+        "waistCm": 92
+      }
+    },
+    {
+      "id": "75cf9bc9-a813-4817-b324-18524a1881a0",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "weight",
+      "measuredAt": "2026-10-18T23:00:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "weightKg": 62.833333333333336,
+        "waistCm": 92
+      }
+    },
+    {
+      "id": "73e5c227-7a9c-4f61-b8d4-02817925a401",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "type": "weight",
+      "measuredAt": "2026-10-19T23:00:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "weightKg": 62,
+        "waistCm": 92
+      }
+    },
+    {
+      "id": "26eb64ef-ed30-4fdf-9b22-64d1385d801f",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-06T00:10:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "systolic": 146,
+        "diastolic": 92,
+        "pulse": 72
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "c3c7f8c3-0f69-4cb0-bc5b-f819de1444e2",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-08T00:11:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 140,
+        "diastolic": 89,
+        "pulse": 73
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "abc68573-4cd2-4933-a35c-899380d0f7c1",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-10T00:12:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 140,
+        "diastolic": 89,
+        "pulse": 74
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "f2129a38-3be7-40b1-9edc-69e794c27ce4",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-12T00:13:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 146,
+        "diastolic": 92,
+        "pulse": 75
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "da71aa8c-9850-48f8-9dc0-322071d4e6e8",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-14T00:14:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 140,
+        "diastolic": 89,
+        "pulse": 76
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "6af0b26e-8134-4c05-8b61-d6799c27b4a2",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-16T00:15:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 140,
+        "diastolic": 89,
+        "pulse": 77
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "d9a82c04-fade-4eb3-b0e8-3c32f19370ec",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-18T00:16:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 146,
+        "diastolic": 92,
+        "pulse": 78
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "f7e0bcff-36ad-47b8-be9b-9f2f8a5559a6",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-20T00:17:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 140,
+        "diastolic": 89,
+        "pulse": 79
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "db5785c5-4d59-4af8-ba72-caf4bdfa4ce4",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-06T00:10:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "systolic": 150,
+        "diastolic": 80,
+        "pulse": 72
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "2b2f37d9-b9cf-4f0d-9576-4a60768af2c5",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-08T00:11:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 144,
+        "diastolic": 77,
+        "pulse": 73
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "3441bd2b-c328-447d-8f70-343e7b92c287",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-10T00:12:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 144,
+        "diastolic": 77,
+        "pulse": 74
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "33dceb19-21f5-461a-a808-2f9487769e4a",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-12T00:13:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 150,
+        "diastolic": 80,
+        "pulse": 75
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "4c1caa67-142d-4cc2-b486-4ec89e16c7a2",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-14T00:14:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 144,
+        "diastolic": 77,
+        "pulse": 76
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "69ff3e77-8b8b-4a9e-9412-e79fe8e4817b",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-16T00:15:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 144,
+        "diastolic": 77,
+        "pulse": 77
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "401cafc9-0219-4d5e-8d79-6b0fbfcced6a",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-18T00:16:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 150,
+        "diastolic": 80,
+        "pulse": 78
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "bc39c2e5-1826-417a-a43a-1d69f55fbfde",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-20T00:17:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 144,
+        "diastolic": 77,
+        "pulse": 79
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "eb4f7106-5411-4980-91df-b575a8c3126e",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-06T00:10:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "systolic": 156,
+        "diastolic": 100,
+        "pulse": 72
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "3682d2a9-b75b-4b82-9466-5ad1a541fc86",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-08T00:11:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 150,
+        "diastolic": 97,
+        "pulse": 73
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "cfbaa8eb-892a-4981-a617-f05914587537",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-10T00:12:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 150,
+        "diastolic": 97,
+        "pulse": 74
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "53e79d0d-2224-47fc-a84c-4fd6f9c6b2b6",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-12T00:13:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 156,
+        "diastolic": 100,
+        "pulse": 75
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "f0950445-4ca1-41d9-9d50-00342239fc9b",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-14T00:14:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 150,
+        "diastolic": 97,
+        "pulse": 76
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "1ed7d68b-6f7b-47f9-9cf0-399f9713ff25",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-16T00:15:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 150,
+        "diastolic": 97,
+        "pulse": 77
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "90a913ba-94e9-4094-902e-70d080fc7146",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-18T00:16:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 156,
+        "diastolic": 100,
+        "pulse": 78
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "090ef42c-2d02-4831-aee3-a479605ee3f8",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-20T00:17:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 150,
+        "diastolic": 97,
+        "pulse": 79
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "b7a2035b-9768-48e5-beba-b595bc172af1",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-06T00:10:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "systolic": 154,
+        "diastolic": 94,
+        "pulse": 72
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "5833fbeb-befe-4819-806f-751f6d7776c2",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-08T00:11:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 148,
+        "diastolic": 91,
+        "pulse": 73
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "2d5d4492-0723-46d5-a7a1-e1eb721ac0dc",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-10T00:12:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 148,
+        "diastolic": 91,
+        "pulse": 74
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "76a9d804-735b-4863-8b50-bb5c40fcedc1",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-12T00:13:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 154,
+        "diastolic": 94,
+        "pulse": 75
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "88cb5164-7575-4c22-8f6d-1c0a954afd37",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-14T00:14:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 148,
+        "diastolic": 91,
+        "pulse": 76
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "6b5396b6-f90a-4cc3-8b73-693cab278e87",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-16T00:15:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 148,
+        "diastolic": 91,
+        "pulse": 77
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "5bd7518d-0ea9-429e-a142-ff49109573ba",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-18T00:16:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 154,
+        "diastolic": 94,
+        "pulse": 78
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "0553f094-1bba-4477-82cb-d3988b691a32",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-20T00:17:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 148,
+        "diastolic": 91,
+        "pulse": 79
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "883032ab-dca6-409c-8334-714578c085f4",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-06T00:10:00.000Z",
+      "source": "patient",
+      "quality": "valid",
+      "values": {
+        "systolic": 140,
+        "diastolic": 86,
+        "pulse": 72
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "f9a0c561-c06b-486d-8430-d6c2ee379a18",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-08T00:11:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 134,
+        "diastolic": 83,
+        "pulse": 73
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "0fdf3787-bf2e-49e3-a883-260bf9bdfc4a",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-10T00:12:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 134,
+        "diastolic": 83,
+        "pulse": 74
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "30d99e0d-498f-4139-b8cf-9c83f65c1fc6",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-12T00:13:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 140,
+        "diastolic": 86,
+        "pulse": 75
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "c8f56d6e-7c9d-4e81-928c-a55968210658",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-14T00:14:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 134,
+        "diastolic": 83,
+        "pulse": 76
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "b98a528a-e53c-432d-ab86-0017f32f7d48",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-16T00:15:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 134,
+        "diastolic": 83,
+        "pulse": 77
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "1fa875cc-be85-4bb3-85ed-6752b3024311",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-18T00:16:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 140,
+        "diastolic": 86,
+        "pulse": 78
+      },
+      "unit": "mmHg"
+    },
+    {
+      "id": "4891c6a9-fa34-4044-8c88-c67a6ba659c0",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "type": "blood_pressure",
+      "measuredAt": "2026-10-20T00:17:00.000Z",
+      "source": "device",
+      "quality": "valid",
+      "values": {
+        "systolic": 134,
+        "diastolic": 83,
+        "pulse": 79
+      },
+      "unit": "mmHg"
+    }
+  ],
+  "labResults": [
+    {
+      "id": "c485e47d-1393-44b5-810f-d54b1aa2d18e",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "code": "eGFR",
+      "value": 28,
+      "unit": "mL/min/1.73m2",
+      "collectedAt": "2026-10-15T00:00:00.000Z"
+    },
+    {
+      "id": "f4baf475-e687-4258-be70-4587dbd4ff2e",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "code": "UACR",
+      "value": 320,
+      "unit": "mg/g",
+      "collectedAt": "2026-10-15T00:00:00.000Z"
+    },
+    {
+      "id": "4d3b9cb9-bc6d-4265-ab07-95106c6fc48f",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "code": "HbA1c",
+      "value": 8.2,
+      "unit": "%",
+      "collectedAt": "2026-10-08T00:00:00.000Z"
+    },
+    {
+      "id": "028f72a2-49eb-4f42-813b-112b469de99d",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "code": "LDL-C",
+      "value": 3.8,
+      "unit": "mmol/L",
+      "collectedAt": "2026-09-30T00:00:00.000Z"
+    },
+    {
+      "id": "ce0af5cb-b3f5-484d-8f2c-50789925f174",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "code": "eGFR",
+      "value": 52,
+      "unit": "mL/min/1.73m2",
+      "collectedAt": "2026-10-15T00:00:00.000Z"
+    },
+    {
+      "id": "1235a716-0077-48e2-81b4-ce9e439df0c7",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "code": "eGFR",
+      "value": 22,
+      "unit": "mL/min/1.73m2",
+      "collectedAt": "2026-10-15T00:00:00.000Z"
+    },
+    {
+      "id": "71d73b71-4314-4f5c-806a-bb3d4a72ad3f",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "code": "K",
+      "value": 6.2,
+      "unit": "mmol/L",
+      "collectedAt": "2026-10-19T00:00:00.000Z",
+      "critical": true
+    }
+  ],
+  "medications": [
+    {
+      "id": "2d27be0a-2604-40fb-87c1-14927c363cd0",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "name": "氨氯地平",
+      "dose": "5 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "5003bb08-a73d-44fd-b55c-56c21d9188a4",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "name": "二甲双胍",
+      "dose": "0.5 g",
+      "frequency": "bid",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "7a00008a-c13c-4bb3-9e2a-c09dcc3b3a90",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "name": "缬沙坦",
+      "dose": "80 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "d5352b3d-1b84-4e23-bf25-50066f68efea",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "name": "硝苯地平控释片",
+      "dose": "30 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "e8293d55-1aa5-4768-83d8-82d374306894",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "name": "阿司匹林",
+      "dose": "100 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "5cfdc31a-be79-4416-9423-04b12647ddf2",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "name": "阿托伐他汀",
+      "dose": "20 mg",
+      "frequency": "qn",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "66eeadcc-27a4-480f-9d4e-e98376d7eb40",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "name": "美托洛尔",
+      "dose": "47.5 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "4521ffd8-1bb0-46ed-a0a3-101292a39dc3",
+      "patientId": "579af6ed-a5c5-4cff-b90e-31428f4515fe",
+      "name": "门冬胰岛素",
+      "dose": "8 U",
+      "frequency": "tid",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "6eb6b6cd-4760-45c5-96ad-22d829a278be",
+      "patientId": "d82075e2-157c-4384-b904-7d70dd593ea8",
+      "name": "噻托溴铵",
+      "dose": "18 μg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "fbe6b770-1a47-4ea3-8307-d5a2ac4339c4",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "name": "沙库巴曲缬沙坦",
+      "dose": "50 mg",
+      "frequency": "bid",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "96fe0bef-7d82-4631-a031-9b1a91cb4ed3",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "name": "呋塞米",
+      "dose": "20 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "0a99894b-56ee-4204-8e1e-3e9fa1354f56",
+      "patientId": "5dde7679-244d-447a-8187-5f7b45a2dbbf",
+      "name": "利伐沙班",
+      "dose": "15 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "fe56687d-c376-4d0d-93a3-1865874f8276",
+      "patientId": "a861031b-f2e9-46e3-8505-7f81a58f0f11",
+      "name": "缬沙坦",
+      "dose": "80 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "4802ec90-520c-45f0-ba0b-02fd2581a660",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "name": "氨氯地平",
+      "dose": "5 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "80769aaf-8380-4101-adca-7eb92b3ec14a",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "name": "阿托伐他汀",
+      "dose": "20 mg",
+      "frequency": "qn",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "724d42da-953e-467c-bb11-925325bd582e",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "name": "艾司唑仑",
+      "dose": "1 mg",
+      "frequency": "qn",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "55a86f1c-1380-4f7e-858d-81998687c9fc",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "name": "缬沙坦",
+      "dose": "80 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "9dfed7bf-f6e0-4960-8dd4-a5feb5131e56",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "name": "螺内酯",
+      "dose": "20 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "cb145531-dab5-4691-b133-aaff4b30d7d5",
+      "patientId": "1a7c603b-da7a-4210-ac88-82e7f809f99b",
+      "name": "氨氯地平",
+      "dose": "5 mg",
+      "frequency": "qd",
+      "status": "active",
+      "source": "clinician"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "eebffbe0-b65c-4f34-bd3e-cbd7a47e1120",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "severity": "S0",
+      "ruleId": "HTN-BP-001",
+      "ruleVersion": "1.0.0",
+      "title": "高血压伴胸痛",
+      "trigger": {
+        "systolic": 176,
+        "diastolic": 104,
+        "symptoms": [
+          "chest_pain"
+        ],
+        "durationMinutes": 30
+      },
+      "status": "open",
+      "assignedTo": null,
+      "slaDueAt": "2026-10-20T00:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "id": "b1ed56a2-2279-4d11-a81e-a9e5af2664ed",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "severity": "S1",
+      "ruleId": "HTN-BP-002",
+      "ruleVersion": "1.0.0",
+      "title": "无症状重度血压升高",
+      "trigger": {
+        "systolic": 182,
+        "diastolic": 108,
+        "symptoms": []
+      },
+      "status": "open",
+      "assignedTo": null,
+      "slaDueAt": "2026-10-20T04:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "id": "48206768-883e-427a-b831-0bad4a44031f",
+      "patientId": "579af6ed-a5c5-4cff-b90e-31428f4515fe",
+      "severity": "S1",
+      "ruleId": "DM-GLU-001",
+      "ruleVersion": "1.0.0",
+      "title": "低血糖",
+      "trigger": {
+        "glucose": 3.2,
+        "unit": "mmol/L",
+        "medication": "insulin"
+      },
+      "status": "open",
+      "assignedTo": null,
+      "slaDueAt": "2026-10-20T04:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "id": "ddb191f9-99f0-47b9-a530-8499731816d9",
+      "patientId": "d82075e2-157c-4384-b904-7d70dd593ea8",
+      "severity": "S0",
+      "ruleId": "COPD-SPO2-001",
+      "ruleVersion": "1.0.0",
+      "title": "COPD 严重低氧",
+      "trigger": {
+        "spo2": 86,
+        "symptoms": [
+          "severe_dyspnea"
+        ]
+      },
+      "status": "open",
+      "assignedTo": null,
+      "slaDueAt": "2026-10-20T00:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "id": "ab0b8eef-2a11-467c-ba5d-aaae91762526",
+      "patientId": "ff0b1a07-8bd5-47f3-82d5-6c8ec54cda33",
+      "severity": "S1",
+      "ruleId": "HF-WT-001",
+      "ruleVersion": "1.0.0",
+      "title": "心衰体重快速增加",
+      "trigger": {
+        "weightGainKg3d": 2.5,
+        "symptoms": [
+          "dyspnea"
+        ]
+      },
+      "status": "open",
+      "assignedTo": null,
+      "slaDueAt": "2026-10-20T04:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "id": "25464c17-970e-4ee3-a16b-63b0b7539c9c",
+      "patientId": "fd2066ed-4fe0-454d-b000-94fa297b4649",
+      "severity": "S0",
+      "ruleId": "CKD-K-001",
+      "ruleVersion": "1.0.0",
+      "title": "严重高钾血症",
+      "trigger": {
+        "potassium": 6.2
+      },
+      "status": "open",
+      "assignedTo": null,
+      "slaDueAt": "2026-10-20T00:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "id": "9ca0974f-d683-4c49-9f72-51059bba6b16",
+      "patientId": "5ef723a2-b33a-4fd0-a7b0-1757cfe59af6",
+      "severity": "S0",
+      "ruleId": "PREG-BP-001",
+      "ruleVersion": "1.0.0",
+      "title": "妊娠期高血压伴头痛",
+      "trigger": {
+        "systolic": 152,
+        "diastolic": 98,
+        "symptoms": [
+          "headache"
+        ]
+      },
+      "status": "open",
+      "assignedTo": null,
+      "slaDueAt": "2026-10-20T00:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "id": "5b6e6eea-e4dd-424a-b12a-115a22a1f702",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "severity": "S2",
+      "ruleId": "CKD-MET-001",
+      "ruleVersion": "1.0.0",
+      "title": "二甲双胍与肾功能",
+      "trigger": {
+        "egfr": 28,
+        "medication": "metformin"
+      },
+      "status": "open",
+      "assignedTo": null,
+      "slaDueAt": "2026-10-20T04:05:00.000Z",
+      "synthetic": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": "3e00a233-5228-4ddd-9824-98c17ff1bdf1",
+      "patientId": "a2a6da45-ef37-45b9-a79d-98b86638a7d2",
+      "type": "follow_up",
+      "title": "多病共管随访（血压+血糖+CKD）",
+      "dueAt": "2026-10-23T01:00:00.000Z",
+      "priority": 80,
+      "status": "pending",
+      "assignedRole": "gp",
+      "sourceDiseases": [
+        "hypertension",
+        "type_2_diabetes",
+        "chronic_kidney_disease"
+      ]
+    },
+    {
+      "id": "b1473ba2-d233-4b0f-bc0f-9cf424894c1a",
+      "patientId": "21df8536-50f0-4865-b4ac-f3595e2ad6e2",
+      "type": "follow_up",
+      "title": "血压复测与当日联系",
+      "dueAt": "2026-10-20T04:00:00.000Z",
+      "priority": 95,
+      "status": "pending",
+      "assignedRole": "health_manager",
+      "sourceDiseases": [
+        "hypertension"
+      ]
+    },
+    {
+      "id": "aeff3349-4db7-4779-a719-94cbc7a35fdb",
+      "patientId": "94427b05-db56-4748-b9ec-1aa4ac10dc75",
+      "type": "follow_up",
+      "title": "胸痛急诊后随访",
+      "dueAt": "2026-10-21T01:00:00.000Z",
+      "priority": 100,
+      "status": "in_progress",
+      "assignedRole": "gp",
+      "sourceDiseases": [
+        "hypertension",
+        "coronary_heart_disease"
+      ]
+    },
+    {
+      "id": "fc5dad88-b2e4-4dce-996c-7c0bfe979a3a",
+      "patientId": "579af6ed-a5c5-4cff-b90e-31428f4515fe",
+      "type": "education",
+      "title": "低血糖识别与 15-15 处理",
+      "dueAt": "2026-10-22T01:00:00.000Z",
+      "priority": 40,
+      "status": "pending",
+      "assignedRole": "health_manager",
+      "sourceDiseases": [
+        "type_2_diabetes"
+      ]
+    },
+    {
+      "id": "2c25b6ae-d91c-42e6-9e7a-c85702b8cdc2",
+      "patientId": "5dde7679-244d-447a-8187-5f7b45a2dbbf",
+      "type": "medication_review",
+      "title": "抗凝药漏服评估",
+      "dueAt": "2026-10-20T07:00:00.000Z",
+      "priority": 70,
+      "status": "pending",
+      "assignedRole": "pharmacist",
+      "sourceDiseases": [
+        "stroke",
+        "atrial_fibrillation"
+      ]
+    },
+    {
+      "id": "dbd8b3a1-53a1-4b7f-acb1-4c86ca914fde",
+      "patientId": "13e20d2f-8a3d-4ac8-823d-fb6d1d9a8800",
+      "type": "follow_up",
+      "title": "老年综合评估/跌倒风险",
+      "dueAt": "2026-10-26T01:00:00.000Z",
+      "priority": 60,
+      "status": "overdue",
+      "assignedRole": "gp",
+      "sourceDiseases": [
+        "hypertension",
+        "chronic_kidney_disease"
+      ]
+    }
+  ],
+  "analytics": {
+    "period": {
+      "from": "2026-07-01",
+      "to": "2026-09-30"
+    },
+    "dataFreshness": "2026-10-19T22:00:00.000Z",
+    "metrics": [
+      {
+        "code": "bp_control_rate",
+        "label": "血压达标率",
+        "numerator": 1820,
+        "denominator": 2400,
+        "value": 0.7583,
+        "ci95": [
+          0.741,
+          0.775
+        ],
+        "definitionVersion": "2026.1"
+      },
+      {
+        "code": "hba1c_control_rate",
+        "label": "HbA1c 达标率",
+        "numerator": 960,
+        "denominator": 1400,
+        "value": 0.6857,
+        "ci95": [
+          0.661,
+          0.71
+        ],
+        "definitionVersion": "2026.1"
+      },
+      {
+        "code": "follow_up_completion",
+        "label": "规范随访完成率",
+        "numerator": 3100,
+        "denominator": 3600,
+        "value": 0.8611,
+        "ci95": [
+          0.849,
+          0.873
+        ],
+        "definitionVersion": "2026.1"
+      },
+      {
+        "code": "alert_sla",
+        "label": "预警 SLA 内处理率",
+        "numerator": 410,
+        "denominator": 450,
+        "value": 0.9111,
+        "ci95": [
+          0.882,
+          0.935
+        ],
+        "definitionVersion": "2026.1"
+      }
+    ],
+    "suppression": {
+      "minCellSize": 10,
+      "suppressedCells": 3
+    }
+  }
+}

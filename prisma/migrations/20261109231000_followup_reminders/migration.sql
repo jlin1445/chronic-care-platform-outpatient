@@ -1,0 +1,3 @@
+ALTER TABLE "follow_ups"
+ADD COLUMN "reminderCount" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN "lastRemindedAt" TIMESTAMPTZ(6);

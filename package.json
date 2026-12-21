@@ -1,0 +1,20 @@
+{
+  "name": "chronic-care-platform-portable",
+  "version": "2026.12.22",
+  "private": true,
+  "description": "顺心健康慢病协同管理平台 · 可移植服务器/云端安装包（患者端、医护端、管理后台、合作方端 + NestJS API）",
+  "scripts": {
+    "api:install": "npm --prefix apps/api ci",
+    "api:build": "npm --prefix apps/api run build",
+    "api:test": "npm --prefix apps/api test",
+    "patient:install": "npm --prefix apps/patient-app ci",
+    "patient:build": "npm --prefix apps/patient-app run build",
+    "patient:test": "npm --prefix apps/patient-app test",
+    "clinician:install": "npm --prefix apps/clinician-app ci",
+    "clinician:build": "npm --prefix apps/clinician-app run build",
+    "clinician:build:mobile": "npm --prefix apps/clinician-app run build:mobile",
+    "clinician:test": "npm --prefix apps/clinician-app test",
+    "build:apps": "npm run api:build && npm run patient:build && npm run clinician:build && npm run clinician:build:mobile",
+    "test:apps": "npm run api:test && npm run patient:test && npm run clinician:test"
+  }
+}

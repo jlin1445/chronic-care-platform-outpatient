@@ -1,0 +1,2 @@
+ALTER TABLE "referrals"
+ADD COLUMN "slotId" VARCHAR(64);

@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+dist/
+build/
+.next/
+coverage/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+!.env.portable.example
+*.dump
+*.bak
+secrets/
+
+# local data
+*.log
+*.tmp
+skill.pdf
+deploy/offsite.key
+.DS_Store
+Thumbs.db
+
+# WeChat DevTools local files
+project.private.config.json
+apps/patient-miniprogram/miniprogram_npm/
+
+# IDE
+.idea/
+.vscode/
+
+.dsh-office-*
+apps/clinician-app/dist-mobile/
+
+
+__pycache__/
+*.pyc

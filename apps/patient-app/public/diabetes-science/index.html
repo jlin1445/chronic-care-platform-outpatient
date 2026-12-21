@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="糖尿病防控 12 期互动科普：图文卡片、风险自测、餐盘、低血糖演练与辟谣闯关。内容仅供健康教育参考，不替代医生诊疗。">
+  <meta name="theme-color" content="#0f766e">
+  <title>控糖有方 · 糖尿病防控 12 期互动学习</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="控糖有方首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5"></circle>
+            <path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>控糖有方</strong>
+          <small>12 期医护循证科普</small>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#episodes">12期目录</a>
+        <a href="#risk-tool">风险自测</a>
+        <a href="#lab-tool">指标速查</a>
+        <a href="#plate-tool">餐盘模拟</a>
+        <a href="#hypo-tool">低血糖演练</a>
+        <a href="#quiz-tool">辟谣闯关</a>
+      </nav>
+
+      <div class="progress-chip" id="readingProgressChip" title="本地浏览器记录阅读进度">
+        <span class="progress-dot"></span>
+        <span>已读 <strong id="readCount">0</strong>/12</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">依据《中国糖尿病防治指南（2024版）》整理 · 纯前端本地运行</div>
+          <h1>不贩卖焦虑，<br>把控糖变成<span>每天能做的小事</span></h1>
+          <p class="hero-lead">
+            面向<strong>健康/高危预防人群</strong>与<strong>糖尿病前期/已确诊糖友</strong>的 12 期三端科普总入口。
+            先选你的关注视角，下面内容和行动建议会随之切换。
+          </p>
+
+          <div class="audience-switch" role="tablist" aria-label="选择阅读视角">
+            <button type="button" class="aud-btn active" data-audience="all" role="tab" aria-selected="true">全部视角</button>
+            <button type="button" class="aud-btn" data-audience="prevention" role="tab" aria-selected="false">我想预防 / 查风险</button>
+            <button type="button" class="aud-btn" data-audience="management" role="tab" aria-selected="false">我已偏高 / 规范控糖</button>
+          </div>
+
+          <div class="audience-tip" id="audienceTip">
+            当前显示全部 12 期内容：既覆盖普通人群早筛预防，也包含前期干预、监测技术、用药误区与低血糖急救。
+          </div>
+
+          <div class="hero-actions">
+            <a href="#risk-tool" class="btn btn-primary">30 秒测糖尿病风险</a>
+            <a href="#episodes" class="btn btn-secondary">浏览 12 期目录</a>
+
+
+
+
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="第 1 期核心互动示意：胰岛素钥匙开锁">
+          <div class="panel-head">
+            <span class="badge badge-teal">第 1 期抢先体验</span>
+            <span class="panel-sub">胰岛素“钥匙开锁”原理</span>
+          </div>
+          <div class="insulin-scene" id="insulinScene" data-mode="normal">
+            <svg viewBox="0 0 360 190" class="insulin-svg" role="img" aria-label="胰岛素帮助葡萄糖进入细胞供能示意图">
+              <defs>
+                <linearGradient id="vesselGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E6F4F1"></stop>
+                  <stop offset="100%" stop-color="#F0FDFA"></stop>
+                </linearGradient>
+              </defs>
+              <!-- Vessel background -->
+              <rect x="8" y="14" width="344" height="72" rx="14" fill="url(#vesselGrad)" stroke="#99F6E4" stroke-width="1.5"></rect>
+              <text x="20" y="34" font-size="11" fill="#0F766E" font-weight="600">血管（血糖浓度区）</text>
+
+              <!-- Cell wall -->
+              <rect x="8" y="102" width="344" height="78" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
+              <text x="20" y="124" font-size="11" fill="#334155" font-weight="600">肌肉 / 组织细胞（能量仓库）</text>
+
+              <!-- Gate / Lock -->
+              <rect x="148" y="84" width="64" height="22" rx="6" fill="#0F766E" id="cellGate"></rect>
+              <text x="180" y="99" text-anchor="middle" font-size="10" fill="#FFFFFF" font-weight="600" id="cellGateText">通道开启</text>
+
+              <!-- Glucose balls (vessel) -->
+              <g id="glucoseGroup">
+                <circle cx="80" cy="58" r="8" fill="#F59E0B"></circle>
+                <circle cx="112" cy="52" r="8" fill="#F59E0B"></circle>
+                <circle cx="250" cy="56" r="8" fill="#F59E0B" class="extra-g"></circle>
+                <circle cx="282" cy="48" r="8" fill="#F59E0B" class="extra-g"></circle>
+                <circle cx="312" cy="60" r="8" fill="#F59E0B" class="extra-g"></circle>
+                <circle cx="52" cy="62" r="8" fill="#F59E0B" class="extra-g"></circle>
+              </g>
+
+              <!-- Glucose entering cell -->
+              <g id="cellGlucoseGroup">
+                <circle cx="164" cy="148" r="8" fill="#14B8A6"></circle>
+                <circle cx="196" cy="154" r="8" fill="#14B8A6"></circle>
+                <circle cx="228" cy="146" r="8" fill="#14B8A6"></circle>
+              </g>
+
+              <!-- Insulin keys -->
+              <g id="insulinKeys" fill="#0F766E">
+                <path d="M126 70h16v4h-4v4h-3v-4h-9a5 5 0 1 1 0-4zm-4 2a2 2 0 1 0 4 0 2 2 0 0 0-4 0z"></path>
+                <path d="M220 70h16v4h-4v4h-3v-4h-9a5 5 0 1 1 0-4zm-4 2a2 2 0 1 0 4 0 2 2 0 0 0-4 0z" id="secondKey"></path>
+              </g>
+
+              <!-- Flow arrow -->
+              <path id="flowArrow" d="M180 62v58m-7-7 7 8 7-8" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+              <text x="275" y="152" font-size="11" fill="#64748B" id="statusTag">血糖平稳</text>
+            </svg>
+          </div>
+          <div class="mini-tabs" role="tablist" aria-label="切换血糖状态">
+            <button type="button" class="mini-tab active" data-insulin="normal">正常状态</button>
+            <button type="button" class="mini-tab" data-insulin="lack">钥匙变少（1型/晚期）</button>
+            <button type="button" class="mini-tab" data-insulin="resist">锁孔生锈（常见2型）</button>
+          </div>
+          <p class="panel-note" id="insulinNote">
+            饭后碳水转化为葡萄糖，胰岛素像“钥匙”打开细胞大门，糖分顺畅进入供能，血管里不堵车。
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Disclaimer ribbon -->
+    <div class="disclaimer-bar">
+      <div class="container disclaimer-inner">
+        <span class="disc-badge">合规提示</span>
+        <span>本网页全部交互工具仅作健康科普与风险提示，<strong>不构成临床诊断或处方建议</strong>。所有自测输入仅在你的浏览器本地计算，不会上传至任何服务器。</span>
+      </div>
+    </div>
+
+    <!-- 12 Episodes Directory -->
+    <section class="section" id="episodes">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>12 期科普总目录</h2>
+            <p><strong>全部 12 期</strong>均已内置<strong>精编正文 + 8 张图文卡片预览 + 90 秒视频提要 + 医学核查清单</strong>，点开任意卡片即可阅读。</p>
+          </div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input type="search" id="episodeSearch" placeholder="搜索期数或关键词（如 CGM、低血糖）" aria-label="搜索期数">
+          </div>
+        </div>
+
+        <div class="module-filters" id="moduleFilters" aria-label="按模块筛选">
+          <button type="button" class="filter-pill active" data-module="all">全部 12 期</button>
+          <button type="button" class="filter-pill" data-module="认知与早筛">认知与早筛</button>
+          <button type="button" class="filter-pill" data-module="饮食与体重">饮食与体重</button>
+          <button type="button" class="filter-pill" data-module="运动与作息">运动与作息</button>
+          <button type="button" class="filter-pill" data-module="监测与管理">监测与管理</button>
+          <button type="button" class="filter-pill" data-module="辟谣收官">辟谣收官</button>
+        </div>
+
+        <div class="episodes-grid" id="episodesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Tool 1: CDRS Risk Assessment -->
+    <section class="section section-alt" id="risk-tool">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="badge badge-teal">交互工具 01 · 对应第 2 期</span>
+            <h2>中国糖尿病风险自测（CDRS 无创评分）</h2>
+            <p>适用于 <strong>20–74 岁尚未确诊糖尿病</strong>的人群，依据中华医学会糖尿病学分会推荐评分权重计算，总分 <strong>≥ 25 分</strong>提示高风险。</p>
+          </div>
+        </div>
+
+        <div class="tool-card two-col">
+          <form id="cdrsForm" class="form-grid" novalidate>
+            <div class="field">
+              <label for="cdrsSex">性别</label>
+              <div class="segmented">
+                <label class="seg-opt"><input type="radio" name="sex" value="female" checked><span>女性</span></label>
+                <label class="seg-opt"><input type="radio" name="sex" value="male"><span>男性</span></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cdrsAge">年龄（20–74 岁）</label>
+              <input type="number" id="cdrsAge" min="20" max="74" value="36" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="cdrsHeight">身高（cm）</label>
+              <input type="number" id="cdrsHeight" min="120" max="220" value="165" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="cdrsWeight">体重（kg）</label>
+              <input type="number" id="cdrsWeight" min="30" max="200" value="62" step="0.5" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="cdrsWaist">腰围（cm） <small class="hint">平静呼气末测量脐上中点</small></label>
+              <input type="number" id="cdrsWaist" min="50" max="150" value="78" step="0.5" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="cdrsSbp">收缩压 / 高压（mmHg）</label>
+              <select id="cdrsSbp">
+                <option value="0">&lt; 110 mmHg</option>
+                <option value="1">110 ~ 119 mmHg</option>
+                <option value="3" selected>120 ~ 129 mmHg</option>
+                <option value="6">130 ~ 139 mmHg</option>
+                <option value="7">140 ~ 149 mmHg</option>
+                <option value="8">150 ~ 159 mmHg</option>
+                <option value="10">≥ 160 mmHg</option>
+              </select>
+            </div>
+
+            <div class="field field-full">
+              <label>糖尿病家族史（父母、同胞兄弟姐妹、子女中是否有人确诊）</label>
+              <div class="segmented">
+                <label class="seg-opt"><input type="radio" name="family" value="0" checked><span>无</span></label>
+                <label class="seg-opt"><input type="radio" name="family" value="6"><span>有（一级亲属）</span></label>
+              </div>
+            </div>
+
+            <div class="field-full form-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="cdrsReset">重置默认值</button>
+              <span class="local-tag">数据仅本地计算，不上传</span>
+            </div>
+          </form>
+
+          <div class="result-panel" id="cdrsResult" aria-live="polite">
+            <div class="score-header">
+              <div>
+                <div class="score-label">综合风险评分</div>
+                <div class="score-num"><span id="cdrsScore">0</span><small>/ 51 分</small></div>
+              </div>
+              <span class="risk-pill" id="cdrsPill">风险相对不高</span>
+            </div>
+
+            <div class="meter-wrap">
+              <div class="meter-track">
+                <div class="meter-fill" id="cdrsMeterFill" style="width: 20%;"></div>
+                <div class="meter-threshold" style="left: 49%;" title="25 分筛查线"><span>25分线</span></div>
+              </div>
+              <div class="meter-scale"><span>0</span><span>25分（建议筛查）</span><span>51</span></div>
+            </div>
+
+            <div class="breakdown-row" id="cdrsBreakdown"></div>
+
+            <div class="advice-box" id="cdrsAdvice"></div>
+
+            <p class="tiny-note">
+              来源：《中国糖尿病防治指南（2024版）》推荐中国糖尿病风险评分（CDRS）。若你已有妊娠期糖尿病史、多囊卵巢综合征、长期久坐或血脂异常，即使总分 &lt; 25 分也建议咨询医生定期检查。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 2: Lab Reference Quick Lookup -->
+    <section class="section" id="lab-tool">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="badge badge-teal">交互工具 02 · 对应第 2 / 3 期</span>
+            <h2>体检指标区间速查卡</h2>
+            <p>拖动滑块对照《中国糖尿病防治指南（2024版）》核心切点（适用于静脉血浆血糖与标准化检测方法）。</p>
+          </div>
+        </div>
+
+        <div class="tool-card lab-grid">
+          <div class="lab-item">
+            <div class="lab-top">
+              <div>
+                <strong>空腹血糖（FPG）</strong>
+                <small>至少禁食 8 小时，静脉血</small>
+              </div>
+              <div class="lab-val"><span id="fpgVal">5.6</span> <small>mmol/L</small></div>
+            </div>
+            <input type="range" id="fpgSlider" min="3.5" max="12.0" step="0.1" value="5.6" aria-label="空腹血糖滑块">
+            <div class="lab-bar"><span class="seg-ok" style="width:30.6%"></span><span class="seg-warn" style="width:10.6%"></span><span class="seg-high" style="width:58.8%"></span></div>
+            <div class="lab-ticks"><span>3.5</span><span>6.1</span><span>7.0</span><span>12.0</span></div>
+            <div class="lab-status" id="fpgStatus"></div>
+          </div>
+
+          <div class="lab-item">
+            <div class="lab-top">
+              <div>
+                <strong>OGTT 餐后 2 小时血糖</strong>
+                <small>75g 葡萄糖负荷后 2 小时</small>
+              </div>
+              <div class="lab-val"><span id="ogttVal">7.2</span> <small>mmol/L</small></div>
+            </div>
+            <input type="range" id="ogttSlider" min="4.0" max="16.0" step="0.1" value="7.2" aria-label="餐后2小时血糖滑块">
+            <div class="lab-bar"><span class="seg-ok" style="width:31.7%"></span><span class="seg-warn" style="width:27.5%"></span><span class="seg-high" style="width:40.8%"></span></div>
+            <div class="lab-ticks"><span>4.0</span><span>7.8</span><span>11.1</span><span>16.0</span></div>
+            <div class="lab-status" id="ogttStatus"></div>
+          </div>
+
+          <div class="lab-item">
+            <div class="lab-top">
+              <div>
+                <strong>糖化血红蛋白（HbA1c）</strong>
+                <small>反映近 2–3 个月平均水位</small>
+              </div>
+              <div class="lab-val"><span id="hba1cVal">5.5</span> <small>%</small></div>
+            </div>
+            <input type="range" id="hba1cSlider" min="4.0" max="10.0" step="0.1" value="5.5" aria-label="糖化血红蛋白滑块">
+            <div class="lab-bar"><span class="seg-ok" style="width:28.3%"></span><span class="seg-warn" style="width:13.3%"></span><span class="seg-high" style="width:58.4%"></span></div>
+            <div class="lab-ticks"><span>4.0</span><span>5.7</span><span>6.5</span><span>10.0</span></div>
+            <div class="lab-status" id="hba1cStatus"></div>
+          </div>
+        </div>
+        <p class="tiny-note centered-note">
+          注：若无典型“三多一少”（多饮、多食、多尿、不明原因体重减轻）症状，单次化验达到糖尿病切点时<strong>需改日复查确认</strong>；指尖血糖仪不能单独用于确诊；贫血或近期输血等情况可能影响 HbA1c 读数。
+        </p>
+      </div>
+    </section>
+
+    <!-- Tool 3: 2-1-1 Plate & Eating Order Simulator -->
+    <section class="section section-alt" id="plate-tool">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="badge badge-teal">交互工具 03 · 对应第 4 / 5 期</span>
+            <h2>控糖餐盘与进餐顺序模拟器</h2>
+            <p>试着搭出一顿 <strong>2-1-1 餐盘</strong>（1/2 非淀粉蔬菜、1/4 优质蛋白、1/4 主食），再对比不同进餐顺序对餐后波动的示意影响。</p>
+          </div>
+        </div>
+
+        <div class="tool-card plate-layout">
+          <div class="plate-visual-col">
+            <div class="plate-svg-box">
+              <svg viewBox="0 0 280 280" class="plate-svg" role="img" aria-label="2-1-1 控糖餐盘分区图">
+                <circle cx="140" cy="140" r="126" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="6"></circle>
+                <circle cx="140" cy="140" r="112" fill="none" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 4"></circle>
+                <!-- Left half: Veggies (1/2) -->
+                <path d="M140,28 A112,112 0 0,0 140,252 Z" fill="#CCFBF1" stroke="#FFFFFF" stroke-width="3"></path>
+                <!-- Top right: Protein (1/4) -->
+                <path d="M140,28 A112,112 0 0,1 252,140 L140,140 Z" fill="#FEF3C7" stroke="#FFFFFF" stroke-width="3"></path>
+                <!-- Bottom right: Staple (1/4) -->
+                <path d="M252,140 A112,112 0 0,1 140,252 L140,140 Z" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="3"></path>
+
+                <text x="80" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#0F766E">1/2 非淀粉蔬菜</text>
+                <text x="80" y="146" text-anchor="middle" font-size="12" fill="#115E59" id="plateVegLabel">西兰花 + 菌菇</text>
+                <text x="80" y="166" text-anchor="middle" font-size="10.5" fill="#0F766E">约 2 拳头 · 第1步先吃</text>
+
+                <text x="192" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">1/4 优质蛋白</text>
+                <text x="192" y="110" text-anchor="middle" font-size="11.5" fill="#92400E" id="plateProLabel">清蒸鱼 / 鸡胸肉</text>
+                <text x="192" y="128" text-anchor="middle" font-size="10" fill="#B45309">约 1 掌心 · 第2步</text>
+
+                <text x="192" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369A1">1/4 聪明主食</text>
+                <text x="192" y="198" text-anchor="middle" font-size="11.5" fill="#075985" id="plateCarbLabel">杂粮米饭</text>
+                <text x="192" y="216" text-anchor="middle" font-size="10" fill="#0369A1">约 1 拳头 · 最后吃</text>
+              </svg>
+            </div>
+
+            <div class="curve-card">
+              <div class="curve-head">
+                <strong>餐后血糖波动趋势示意</strong>
+                <div class="mini-tabs small-tabs" role="tablist" aria-label="切换进餐顺序">
+                  <button type="button" class="mini-tab active" data-order="smart">先菜 → 肉 → 饭</button>
+                  <button type="button" class="mini-tab" data-order="fast">先扒饭 / 喝粥</button>
+                </div>
+              </div>
+              <svg viewBox="0 0 320 120" class="curve-svg" role="img" aria-label="进餐顺序对餐后血糖波动趋势的示意图">
+                <rect x="0" y="0" width="320" height="120" rx="10" fill="#F8FAFC"></rect>
+                <!-- Ideal corridor -->
+                <rect x="28" y="42" width="276" height="50" fill="#CCFBF1" opacity="0.45"></rect>
+                <line x1="28" y1="92" x2="304" y2="92" stroke="#CBD5E1" stroke-width="1.2"></line>
+                <line x1="28" y1="42" x2="304" y2="42" stroke="#0D9488" stroke-width="1" stroke-dasharray="4 3"></line>
+                <text x="32" y="38" font-size="9" fill="#0F766E">平稳目标带（示意图，非绝对数值）</text>
+                <!-- Baseline dashed comparison -->
+                <path id="curveRef" d="M28,84 C70,84 88,16 125,20 C168,24 195,98 245,86 C272,80 288,82 304,84" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4"></path>
+                <!-- Active curve -->
+                <path id="curveActive" d="M28,84 C70,84 95,52 135,50 C175,48 210,74 260,80 C282,82 292,83 304,84" fill="none" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
+                <text x="30" y="110" font-size="9" fill="#64748B">0min</text>
+                <text x="118" y="110" font-size="9" fill="#64748B">45~60min</text>
+                <text x="208" y="110" font-size="9" fill="#64748B">120min</text>
+                <text x="278" y="110" font-size="9" fill="#64748B">180min</text>
+              </svg>
+              <p class="panel-note" id="orderNote">
+                先吃高纤维蔬菜垫底，再吃优质蛋白，最后吃主食，可减缓碳水吸收速度、帮助压平餐后血糖高峰。
+              </p>
+            </div>
+          </div>
+
+          <div class="plate-controls-col">
+            <div class="picker-group">
+              <h3>1. 选一半非淀粉蔬菜</h3>
+              <div class="choice-chips" id="vegChoices"></div>
+            </div>
+
+            <div class="picker-group">
+              <h3>2. 选四分之一优质蛋白</h3>
+              <div class="choice-chips" id="proChoices"></div>
+            </div>
+
+            <div class="picker-group">
+              <h3>3. 选四分之一主食（注意对比精粗）</h3>
+              <div class="choice-chips" id="carbChoices"></div>
+            </div>
+
+            <div class="plate-feedback" id="plateFeedback"></div>
+
+            <div class="swap-box">
+              <h4>高频“一键聪明替换”速查</h4>
+              <div class="swap-list" id="swapList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 4: Hypoglycemia 15-15 Step-by-Step Trainer -->
+    <section class="section" id="hypo-tool">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="badge badge-danger">交互工具 04 · 对应第 11 期急救演练</span>
+            <h2>低血糖“15-15 原则”分步演练</h2>
+            <p>高血糖伤身往往论“年”，低血糖危及生命可能只论“分”。跟着 5 步模拟演练（含 <strong>α-糖苷酶抑制剂单糖提醒</strong>与 15 分钟倒计时），家人和糖友都能练熟。</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="hypoRestartBtn">重新演练</button>
+        </div>
+
+        <div class="tool-card hypo-shell">
+          <div class="hypo-grade-strip" aria-label="低血糖分级参考">
+            <div class="grade-chip g1"><strong>1 级（警戒值）</strong><span>3.0 ≤ 血糖 &lt; 3.9 mmol/L</span></div>
+            <div class="grade-chip g2"><strong>2 级（显著偏低）</strong><span>血糖 &lt; 3.0 mmol/L</span></div>
+            <div class="grade-chip g3"><strong>3 级（严重低血糖）</strong><span>伴意识/行为改变，需他人协助</span></div>
+          </div>
+
+          <div class="hypo-steps-bar" id="hypoStepsBar">
+            <span class="hstep active" data-hstep="1">1. 判意识</span>
+            <span class="hstep" data-hstep="2">2. 查血糖与用药</span>
+            <span class="hstep" data-hstep="3">3. 补 15g 速效糖</span>
+            <span class="hstep" data-hstep="4">4. 等 15 分钟</span>
+            <span class="hstep" data-hstep="5">5. 复测分流</span>
+          </div>
+
+          <div class="hypo-stage" id="hypoStage" aria-live="polite"></div>
+
+          <p class="tiny-note" style="margin-top:14px;">
+            依据：《中国糖尿病防治指南（2024版）》第 17 章（低血糖）。本模块为科普应急演练工具；现实发生意识不清、抽搐、吞咽困难或症状持续加重时，<strong>严禁经口喂食并请立刻拨打 120</strong>。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 5: Rumor Buster Quiz -->
+    <section class="section section-alt" id="quiz-tool">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="badge badge-amber">交互工具 05 · 对应第 12 期收官</span>
+            <h2>糖尿病真假辨别闯关（10 题）</h2>
+            <p>把全系列最容易混淆的 10 个日常说法挑出来，测测你的“控糖科学力”，完成后可一键复制战绩文案分享。</p>
+          </div>
+        </div>
+
+        <div class="tool-card quiz-shell" id="quizShell">
+          <div class="quiz-progress-row">
+            <span id="quizCounter">第 1 / 10 题</span>
+            <span id="quizScoreText">当前答对：0 题</span>
+          </div>
+          <div class="quiz-bar"><div class="quiz-bar-fill" id="quizBarFill" style="width: 10%;"></div></div>
+
+          <div id="quizPlayArea">
+            <div class="quiz-topic" id="quizTopic">认知误区</div>
+            <h3 class="quiz-question" id="quizQuestion">加载题目中…</h3>
+            <div class="quiz-buttons">
+              <button type="button" class="btn-choice" data-answer="true">说法正确 ✓</button>
+              <button type="button" class="btn-choice" data-answer="false">是谣言 / 说法有误 ✗</button>
+            </div>
+            <div class="quiz-feedback hidden" id="quizFeedback"></div>
+            <div class="quiz-nav">
+              <button type="button" class="btn btn-primary hidden" id="quizNextBtn">下一题</button>
+            </div>
+          </div>
+
+          <div id="quizSummary" class="quiz-summary hidden">
+            <div class="summary-medal" id="summaryMedal">控糖小能手</div>
+            <div class="summary-score"><span id="finalScore">0</span> / 10</div>
+            <p id="summaryDesc"></p>
+            <div class="summary-actions">
+              <button type="button" class="btn btn-primary" id="copyResultBtn">复制战绩文案</button>
+              <button type="button" class="btn btn-secondary" id="restartQuizBtn">再挑战一次</button>
+            </div>
+            <p class="tiny-note" id="copyTip"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>控糖有方 · 糖尿病防控 12 期互动科普</strong>
+        <p>核心参考：中华医学会糖尿病学分会《中国糖尿病防治指南（2024版）》（《中华糖尿病杂志》2025年第17卷第1期）、《中国居民膳食指南（2022）》、《成人糖尿病食养指南（2023年版）》。</p>
+      </div>
+      <div class="footer-right">
+        <p>科普内容仅供健康教育参考，不替代执业医师面对面诊疗。</p>
+        <p>遇到意识不清、持续呕吐腹痛或怀疑严重低血糖，请立即急诊/拨打 120。</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Episode Detail Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-meta" id="drawerMeta"></div>
+          <h2 id="drawerTitle"></h2>
+        </div>
+        <button type="button" class="icon-close" id="closeDrawerBtn" aria-label="关闭详情">×</button>
+      </div>
+
+      <div class="drawer-tabs" id="drawerTabs"></div>
+      <div class="drawer-body" id="drawerBody"></div>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="toggleReadBtn">标记为已阅读</button>
+        <a href="#risk-tool" class="btn btn-primary btn-sm" id="drawerToolLink">前往对应交互工具</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

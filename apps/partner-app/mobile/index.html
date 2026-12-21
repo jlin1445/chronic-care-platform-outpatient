@@ -1,0 +1,767 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="icon" type="image/png" href="./brand-logo.png" />
+    <title>顺心健康 · 合作方工作台</title>
+    <link rel="stylesheet" href="./styles.css?v=20261128c" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><img src="./brand-logo.png" alt="" /></span>
+        <div>
+          <strong>顺心健康</strong>
+          <small>合作方健康服务工作台 · 非医疗协作</small>
+        </div>
+      </div>
+      <nav class="partner-nav" aria-label="合作方功能导航">
+        <a class="partner-nav-item active" href="#workbench-panel"><span>今日工作台</span></a>
+        <a class="partner-nav-item" href="#assignments-panel"><span>服务对象</span></a>
+        <a class="partner-nav-item" href="#notification-panel"><span>待办通知</span></a>
+        <a class="partner-nav-item" id="partner-nav-requests" href="#member-requests-panel"><span>医护服务申请</span></a>
+        <a class="partner-nav-item" href="#quality-panel"><span>服务质效</span></a>
+        <a class="partner-nav-item" href="#report-panel"><span>服务月报</span></a>
+        <a class="partner-nav-item" id="partner-nav-org" href="#org-admin-panel" hidden><span>机构管理</span></a>
+        <a class="partner-nav-item" href="#account-panel"><span>账号与密码</span></a>
+      </nav>
+      <div class="topbar-actions">
+        <span id="session-label" class="session-label" hidden></span>
+        <button id="account-toggle" class="button secondary" type="button" hidden>
+          修改密码
+        </button>
+        <button id="logout" class="button secondary" type="button" hidden>
+          退出
+        </button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section id="login-view" class="login-card">
+        <div class="login-heading">
+          <span class="eyebrow">合作方入口</span>
+          <h1>合作方人员登录</h1>
+          <p>
+            使用手机号和密码登录；仅可查看由医护分配、且患者已授权的生活方式摘要。不能访问临床病历、用药或预警。
+          </p>
+        </div>
+        <div class="login-tabs" role="tablist">
+          <button id="mode-login" class="login-tab active" type="button">密码登录</button>
+          <button id="mode-reset" class="login-tab" type="button">重置密码</button>
+        </div>
+
+        <form id="member-login-form" class="stack">
+          <label class="field">
+            <span>手机号</span>
+            <input
+              id="member-phone"
+              class="input"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="合作方人员手机号"
+              required
+            />
+          </label>
+          <label class="field">
+            <span>密码</span>
+            <input
+              id="member-password"
+              class="input"
+              type="password"
+              autocomplete="current-password"
+              maxlength="64"
+              placeholder="请输入密码"
+              required
+            />
+          </label>
+          <button class="button primary" type="submit">登录</button>
+          <button id="forgot-password" class="button secondary" type="button">
+            忘记密码
+          </button>
+          <p id="login-error" class="error" role="alert" hidden></p>
+        </form>
+        <a
+          class="button secondary"
+          href="./wechat-login.html"
+          style="display:block;text-align:center;border-color:#07c160;color:#047857;margin-top:9px"
+        >
+          微信 H5 登录
+        </a>
+
+        <form id="reset-form" class="stack" hidden>
+          <label class="field">
+            <span>手机号</span>
+            <input
+              id="reset-phone"
+              class="input"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="合作方人员手机号"
+              required
+            />
+          </label>
+          <label class="field">
+            <span>重置码</span>
+            <input
+              id="reset-code"
+              class="input"
+              inputmode="numeric"
+              maxlength="8"
+              placeholder="8 位重置码"
+              required
+            />
+          </label>
+          <label class="field">
+            <span>新密码</span>
+            <input
+              id="reset-password"
+              class="input"
+              type="password"
+              autocomplete="new-password"
+              maxlength="64"
+              placeholder="至少 8 位"
+              required
+            />
+          </label>
+          <label class="field">
+            <span>确认新密码</span>
+            <input
+              id="reset-confirm"
+              class="input"
+              type="password"
+              autocomplete="new-password"
+              maxlength="64"
+              required
+            />
+          </label>
+          <p id="reset-error" class="error" role="alert" hidden></p>
+          <p id="reset-success" class="muted tiny" hidden></p>
+          <button class="button primary" type="submit">重置密码</button>
+          <button id="back-to-login" class="button secondary" type="button">
+            返回登录
+          </button>
+        </form>
+        <p class="boundary-note">
+          本工作台只用于健康生活方式提醒、健康教育和随访服务记录。出现胸痛、呼吸困难、意识改变等急症，请立即联系急救。
+        </p>
+      </section>
+
+      <section id="app-view" hidden>
+        <header class="partner-page-header">
+          <div>
+            <span class="eyebrow">合作方工作台 · 非医疗协作</span>
+            <h1>今日服务工作台</h1>
+            <p>按随访、教育、心理关怀和沟通记录安排每天的必要工作。</p>
+          </div>
+          <span id="partner-role-badge" class="badge">健康管理师</span>
+        </header>
+        <section id="account-panel" class="panel" hidden>
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">账号</span>
+              <h2>修改登录密码</h2>
+              <p>修改后所有旧会话失效，需要使用新密码重新登录。</p>
+            </div>
+          </div>
+          <div id="partner-profile-summary" class="account-profile" hidden></div>
+          <form id="account-password-form" class="stack">
+            <label class="field">
+              <span>当前密码</span>
+              <input id="account-current" class="input" type="password" autocomplete="current-password" maxlength="64" required />
+            </label>
+            <label class="field">
+              <span>新密码</span>
+              <input id="account-new" class="input" type="password" autocomplete="new-password" maxlength="64" placeholder="至少 8 位" required />
+            </label>
+            <label class="field">
+              <span>确认新密码</span>
+              <input id="account-confirm" class="input" type="password" autocomplete="new-password" maxlength="64" required />
+            </label>
+            <p id="account-error" class="error" role="alert" hidden></p>
+            <button class="button primary" type="submit">保存新密码</button>
+          </form>
+
+          <section id="partner-app-update" class="app-update-block" hidden>
+            <h3>安卓客户端</h3>
+            <p id="partner-app-current" class="muted small">当前版本</p>
+            <p id="partner-app-message" class="muted small"></p>
+            <button id="partner-app-update-button" class="button secondary" type="button">
+              检查更新
+            </button>
+          </section>
+        </section>
+
+        <section id="notification-panel" class="panel" hidden>
+          <div class="panel-heading notification-heading">
+            <button
+              id="notification-toggle"
+              class="notification-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="notification-body"
+            >
+              <span>
+                <span class="eyebrow">待办</span>
+                <strong class="notification-title">
+                  待办通知
+                  <span id="notification-count" class="count-badge" hidden></span>
+                </strong>
+                <span id="notification-summary" class="muted small">点击展开查看通知</span>
+              </span>
+              <span id="notification-toggle-label" class="notification-toggle-action">展开</span>
+            </button>
+            <button id="notification-read-all" class="button secondary" type="button">
+              全部已读
+            </button>
+          </div>
+          <div id="notification-body" class="notification-body" hidden>
+            <div id="notification-list" class="history-list"></div>
+          </div>
+        </section>
+
+        <section id="member-requests-panel" class="panel" hidden>
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">医护服务申请</span>
+              <h2>医护服务申请</h2>
+              <p>医护提交的服务申请；接单后患者会进入我的服务对象。</p>
+            </div>
+          </div>
+          <div id="member-requests" class="history-list"></div>
+        </section>
+
+        <section id="workbench-panel" class="panel workbench-panel">
+          <div class="panel-heading workbench-heading">
+            <div>
+              <span class="eyebrow">今日工作台</span>
+              <h2 id="workbench-title">今天先做什么</h2>
+              <p id="workbench-subtitle">按截止时间和服务对象安排今天与未来 7 天的工作。</p>
+            </div>
+            <div class="row-actions">
+              <button id="run-health-actions" class="button secondary small" type="button">检查行动未完成</button>
+              <span id="workbench-date" class="badge"></span>
+            </div>
+          </div>
+          <div id="workbench-metrics" class="workbench-metrics"></div>
+          <div id="daily-categories" class="daily-categories" aria-label="每日服务分类"></div>
+          <div class="daily-category-hint">
+            <span>按服务类型查看今天和未来 7 天的工作；点击分类可筛选任务和服务对象。</span>
+            <button id="daily-category-reset" class="button ghost small" type="button" hidden>显示全部</button>
+          </div>
+          <div class="workbench-grid">
+            <section class="workbench-card">
+              <div class="workbench-card-head">
+                <h3 id="workbench-today-title">今天必须完成</h3>
+                <div class="row-actions">
+                  <button id="workbench-filter-reset" class="button ghost small" type="button" hidden>显示全部</button>
+                  <span id="workbench-today-count" class="count-badge">0</span>
+                </div>
+              </div>
+              <div id="workbench-today" class="history-list"></div>
+            </section>
+            <section class="workbench-card">
+              <div class="workbench-card-head">
+                <h3>未来 7 天安排</h3>
+                <span class="muted tiny">提前安排时间</span>
+              </div>
+              <div id="workbench-timeline" class="timeline-list"></div>
+            </section>
+          </div>
+          <section class="workbench-card workbench-routine">
+            <div class="workbench-card-head">
+              <h3>常规联系：超过 7 天未联系</h3>
+              <span id="workbench-routine-count" class="count-badge">0</span>
+            </div>
+            <div id="workbench-routine" class="history-list"></div>
+          </section>
+        </section>
+
+        <section id="quality-panel" class="panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">服务质效</span>
+              <h2>服务确认、完成与评价</h2>
+              <p>只看合作方服务过程与患者反馈，不包含临床判断。</p>
+            </div>
+          </div>
+          <div id="quality-metrics" class="workbench-metrics"></div>
+          <div class="workbench-card">
+            <div class="workbench-card-head">
+              <h3>近期患者反馈</h3>
+              <span class="muted tiny">低评分会自动生成回访任务</span>
+            </div>
+            <div id="quality-feedback" class="history-list"></div>
+          </div>
+        </section>
+
+        <section id="report-panel" class="panel report-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">月度服务</span>
+              <h2>服务月报</h2>
+              <p>按自然月统计本机构服务量，不包含临床指标。</p>
+            </div>
+            <div class="report-actions">
+              <label class="field report-month-field">
+                <span>统计月份</span>
+                <input id="report-month" class="input" type="month" />
+              </label>
+              <button id="report-export" class="button secondary" type="button">
+                导出 CSV
+              </button>
+            </div>
+          </div>
+          <div id="report-metrics" class="report-metrics"></div>
+          <div id="report-detail" class="report-detail"></div>
+          <div id="report-members" class="report-members"></div>
+        </section>
+
+        <section id="org-admin-panel" class="panel" hidden>
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">机构管理</span>
+              <h2>机构人员与患者分配</h2>
+              <p>机构管理员可把患者分配给本机构健康管理师；健康管理师只看到自己的服务名单。</p>
+            </div>
+          </div>
+          <form id="org-assignment-form" class="form-grid">
+            <label class="field">
+              <span>患者 ID</span>
+              <input id="org-patient" class="input" placeholder="pat-001" required />
+            </label>
+            <label class="field">
+              <span>负责人员</span>
+              <select id="org-member" class="input" required></select>
+            </label>
+            <label class="field">
+              <span>服务范围</span>
+              <select id="org-scope" class="input">
+                <option value="lifestyle">仅生活方式</option>
+                <option value="lifestyle,education">生活方式 + 教育</option>
+                <option value="lifestyle,education,follow_up">生活方式 + 教育 + 随访</option>
+              </select>
+            </label>
+            <div class="form-action">
+              <button class="button primary" type="submit">分配患者</button>
+            </div>
+          </form>
+          <h3 class="section-label">医护服务申请</h3>
+          <p class="muted tiny" style="margin-top:0">
+            接单时使用上方选择的“负责人员”；接单后自动生成服务分配。
+          </p>
+          <div id="org-requests" class="history-list"></div>
+          <h3 class="section-label">本机构服务分配</h3>
+          <div id="org-assignments" class="history-list"></div>
+          <div id="org-members" class="report-members"></div>
+        </section>
+
+        <div id="assignments-panel" class="workspace">
+          <aside class="patient-pane">
+            <div class="pane-heading">
+              <div>
+                <span class="eyebrow">患者分配</span>
+                <h2>我的服务对象</h2>
+              </div>
+              <button id="refresh" class="button ghost small" type="button">刷新</button>
+            </div>
+            <p id="assignment-summary" class="muted small"></p>
+            <div id="patient-list" class="patient-list"></div>
+          </aside>
+
+          <div class="content-pane">
+            <div id="empty-state" class="empty">
+              <h2>暂无有效服务对象</h2>
+              <p>左侧只显示已分配给本机构、且仍在服务期内的患者。患者重新授权后，仍需合作方接单或由机构重新分配，服务关系才会生效。</p>
+              <button id="go-service-requests" class="button secondary" type="button">去处理服务申请</button>
+            </div>
+
+            <div id="patient-view" hidden>
+              <section class="panel patient-head">
+                <div>
+                  <span class="eyebrow">服务对象</span>
+                  <h1 id="patient-name">—</h1>
+                  <p id="patient-meta" class="muted"></p>
+                </div>
+                <div class="row-actions">
+                  <button id="schedule-contact" class="button secondary" type="button">安排下次联系</button>
+                  <div id="consent-badge" class="badge"></div>
+                </div>
+              </section>
+
+              <section class="panel service-path-panel">
+                <div class="panel-heading">
+                  <div>
+                    <span class="eyebrow">今日服务路径</span>
+                    <h2>先做哪一类服务</h2>
+                    <p>按随访、教育、心理关怀和沟通记录快速进入对应工作区。</p>
+                  </div>
+                </div>
+                <div class="service-path-grid" aria-label="患者服务分类">
+                  <button type="button" class="service-path-item follow-up" data-service-target="follow-up-task-panel">
+                    <strong>随访工作</strong><span>联系、复测、改约、完成跟进</span>
+                  </button>
+                  <button type="button" class="service-path-item education" data-service-target="partner-suggestions-panel">
+                    <strong>教育工作</strong><span>健康教育、生活方式建议、审核后发送</span>
+                  </button>
+                  <button type="button" class="service-path-item psych" data-service-target="psych-care-panel">
+                    <strong>心理关怀</strong><span>情绪、睡眠、压力、陪伴与转介</span>
+                  </button>
+                  <button type="button" class="service-path-item contact" data-service-target="partner-message-panel">
+                    <strong>沟通记录</strong><span>消息回复、关怀沟通、服务记录</span>
+                  </button>
+                </div>
+              </section>
+
+              <section id="patient-profile-panel" class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>患者基本情况</h2>
+                    <p>患者授权后用于沟通和健康管理，不替代诊疗。</p>
+                  </div>
+                </div>
+                <div id="patient-profile-grid" class="patient-profile-grid">
+                  <p class="muted small">患者尚未授权共享基础信息。</p>
+                </div>
+              </section>
+
+              <section id="patient-health-trends-panel" class="panel" hidden>
+                <div class="panel-heading">
+                  <div>
+                    <h2>健康数据趋势</h2>
+                    <p>仅在患者授权共享健康数据后显示；仅用于健康管理，不替代诊疗。</p>
+                  </div>
+                  <span id="patient-health-trends-badge" class="badge"></span>
+                </div>
+                <div id="patient-health-trends">
+                  <p class="muted small">正在加载患者健康趋势…</p>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>健康生活方式摘要</h2>
+                    <p>患者自行打卡，仅用于服务沟通，不替代诊疗。</p>
+                  </div>
+                  <span id="lifestyle-date" class="muted tiny"></span>
+                </div>
+                <div id="lifestyle" class="lifestyle-grid"></div>
+              </section>
+
+              <section class="panel" id="psych-care-panel">
+                <div class="panel-heading">
+                  <div>
+                    <span class="eyebrow">心理关怀</span>
+                    <h2>情绪、睡眠与压力</h2>
+                    <p>先倾听和询问，不诊断、不替代心理治疗；出现自伤/自杀想法时立即联系医护和急救。</p>
+                  </div>
+                </div>
+                <div id="psych-care-summary" class="psych-care-summary">
+                  <p class="muted small">选择服务对象后查看最近睡眠、压力和筛查记录。</p>
+                </div>
+                <div class="row-actions" style="margin-top:10px">
+                  <button type="button" class="button secondary" data-psych-engage>记录心理关怀</button>
+                </div>
+              </section>
+
+              <section class="panel" id="partner-suggestions-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>健康建议（医护审核后发送）</h2>
+                    <p>合作方起草生活方式或健康教育建议，提交医护审核签名后患者才可见。</p>
+                  </div>
+                </div>
+                <div class="row-actions" style="margin-bottom:10px">
+                  <button id="partner-suggestion-new" class="button secondary" type="button">新建建议草稿</button>
+                </div>
+                <form id="partner-suggestion-form" class="stack" hidden>
+                  <label class="field">
+                    <span>建议类型</span>
+                    <select id="partner-suggestion-type" class="input">
+                      <option value="lifestyle">生活方式建议</option>
+                      <option value="education">健康教育建议</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>标题</span>
+                    <input id="partner-suggestion-title" class="input" maxlength="120" required />
+                  </label>
+                  <label class="field">
+                    <span>患者目标</span>
+                    <textarea id="partner-suggestion-goal" class="input" rows="2" maxlength="1000"></textarea>
+                  </label>
+                  <label class="field">
+                    <span>建议内容</span>
+                    <textarea id="partner-suggestion-advice" class="input" rows="5" maxlength="3000" required></textarea>
+                  </label>
+                  <label class="field">
+                    <span>注意事项</span>
+                    <textarea id="partner-suggestion-precautions" class="input" rows="2" maxlength="1000"></textarea>
+                  </label>
+                  <p class="muted tiny">提交后进入医护审核，不能直接发送给患者；不得填写诊断、处方、调药或检验解读。</p>
+                  <div class="row-actions">
+                    <button class="button primary" type="submit">保存并提交审核</button>
+                    <button id="partner-suggestion-cancel" class="button ghost" type="button">取消</button>
+                  </div>
+                </form>
+                <div id="partner-suggestion-list" class="history-list"></div>
+              </section>
+
+              <section class="panel" id="lifestyle-prescription-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>生活方式处方（四领域）</h2>
+                    <p>饮食、运动、睡眠、心理统一为一份处方；合作方起草，医护审核签名后患者执行。</p>
+                  </div>
+                  <div class="row-actions">
+                    <button id="lifestyle-prefill" class="button secondary small" type="button">知识库预生成</button>
+                  </div>
+                </div>
+                <div id="lifestyle-prefill-status" class="alert alert-info small" hidden></div>
+                <p class="muted tiny">系统参考慢病管理、生活方式医学、中国膳食和运动康复知识库，结合患者档案、指标和生活方式预生成；请核对后提交医护审核。</p>
+                <form id="lifestyle-prescription-form" class="stack">
+                  <h3>四个领域</h3>
+                  <div class="domain-grid">
+                    <fieldset class="domain-card">
+                      <legend>饮食</legend>
+                      <label>目标<textarea id="domain-diet-goal" class="input" rows="2" placeholder="例如：晚餐主食减四分之一"></textarea></label>
+                      <label>具体做法<textarea id="domain-diet-actions" class="input" rows="3" placeholder="先吃菜，再吃主食；每日盐不超过5g"></textarea></label>
+                    </fieldset>
+                    <fieldset class="domain-card">
+                      <legend>运动</legend>
+                      <label>目标<textarea id="domain-exercise-goal" class="input" rows="2" placeholder="例如：每周快走5天"></textarea></label>
+                      <label>频率<input id="domain-exercise-frequency" class="input" placeholder="例如：每周5天" /></label>
+                      <label>强度
+                        <select id="domain-exercise-intensity" class="input">
+                          <option value="low">低强度（能正常说话）</option>
+                          <option value="moderate">中等强度（能说话不能唱歌）</option>
+                          <option value="high">高强度（仅医护评估后）</option>
+                        </select>
+                      </label>
+                      <label>每次时长<input id="domain-exercise-duration" class="input" placeholder="例如：20分钟" /></label>
+                      <label>具体做法<textarea id="domain-exercise-actions" class="input" rows="3" placeholder="从10分钟开始，逐步增加"></textarea></label>
+                      <label>停止指征<textarea id="domain-exercise-stop" class="input" rows="2" placeholder="胸痛、明显气短、头晕、心悸时立即停止并联系医护"></textarea></label>
+                    </fieldset>
+                    <fieldset class="domain-card">
+                      <legend>睡眠</legend>
+                      <label>目标<textarea id="domain-sleep-goal" class="input" rows="2" placeholder="例如：固定23点前上床"></textarea></label>
+                      <label>具体做法<textarea id="domain-sleep-actions" class="input" rows="3" placeholder="睡前1小时不看手机；午睡不超过30分钟"></textarea></label>
+                    </fieldset>
+                    <fieldset class="domain-card">
+                      <legend>心理</legend>
+                      <label>目标<textarea id="domain-psych-goal" class="input" rows="2" placeholder="例如：每周与家人交流2次"></textarea></label>
+                      <label>具体做法<textarea id="domain-psych-actions" class="input" rows="3" placeholder="呼吸放松；有情绪时联系健康管理师"></textarea></label>
+                    </fieldset>
+                  </div>
+                  <label class="field">
+                    <span>复评日期</span>
+                    <input id="lifestyle-review-at" class="input" type="date" required />
+                  </label>
+                  <p class="muted tiny">提交后进入医护审核；合作方不能直接让患者执行，也不能填写诊断、处方或调药。</p>
+                  <div class="row-actions">
+                    <button class="button primary" type="submit">提交医护审核</button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="panel" id="follow-up-guide-panel">
+                <div class="panel-heading">
+                  <div>
+                    <span class="eyebrow">知识库随访助手</span>
+                    <h2>本次随访建议</h2>
+                    <p>基于生活方式医学与运动康复知识库生成；仅作生活方式沟通参考，不替代医护判断。</p>
+                  </div>
+                  <button id="follow-up-guide-refresh" class="button ghost small" type="button">重新生成</button>
+                </div>
+                <div id="follow-up-guide" class="guide-body">
+                  <p class="muted small">选择服务对象后生成随访建议。</p>
+                </div>
+              </section>
+
+              <section class="panel" id="follow-up-task-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>合作方跟进任务</h2>
+                    <p>未打卡等任务由系统生成；完成任务时记录联系结果，不替代医护判断。</p>
+                  </div>
+                </div>
+                <div id="follow-up-task-list" class="history-list"></div>
+              </section>
+
+              <section class="panel" id="partner-message-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>给患者的建议与关怀</h2>
+                    <p>仅限生活方式、教育和随访沟通，不替代医师诊疗；发送后患者可在消息中回复。</p>
+                  </div>
+                </div>
+                <div id="partner-message-thread" class="message-thread"></div>
+                <form id="partner-message-form" class="message-compose">
+                  <textarea
+                    id="partner-message-input"
+                    class="input"
+                    rows="3"
+                    maxlength="1000"
+                    placeholder="例如：最近天气变化，请继续注意低盐饮食，有不适及时联系医护。"
+                  ></textarea>
+                  <button class="button primary" type="submit">发送建议</button>
+                </form>
+              </section>
+
+              <section class="panel" id="engagement-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>记录服务</h2>
+                    <p>电话、消息、教育或心理关怀服务；会写入审计。</p>
+                  </div>
+                </div>
+                <form id="engagement-form" class="form-grid">
+                  <label class="field">
+                    <span>方式</span>
+                    <select id="engagement-type" class="input">
+                      <option value="call">电话</option>
+                      <option value="message">消息</option>
+                      <option value="education">健康教育</option>
+                      <option value="psych">心理关怀</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>结果</span>
+                    <select id="engagement-outcome" class="input">
+                      <option value="completed">已完成</option>
+                      <option value="declined">拒绝</option>
+                      <option value="unable_to_contact">无法联系</option>
+                    </select>
+                  </label>
+                  <label class="field field-wide">
+                    <span>服务备注</span>
+                    <textarea
+                      id="engagement-note"
+                      class="input"
+                      rows="3"
+                      maxlength="2000"
+                      placeholder="例如：提醒减盐，患者同意继续每周打卡。"
+                      required
+                    ></textarea>
+                  </label>
+                  <label class="field">
+                    <span>下次跟进</span>
+                    <input id="engagement-next" class="input" type="datetime-local" />
+                  </label>
+                  <div class="form-action">
+                    <button class="button primary" type="submit">保存服务记录</button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>升级医护</h2>
+                    <p>涉及症状、用药、检查或无法处理的问题，提交给医护处理。</p>
+                  </div>
+                </div>
+                <form id="escalation-form" class="form-grid">
+                  <label class="field">
+                    <span>紧急程度</span>
+                    <select id="escalation-urgency" class="input">
+                      <option value="routine">常规</option>
+                      <option value="urgent">加急</option>
+                    </select>
+                  </label>
+                  <label class="field field-wide">
+                    <span>升级原因</span>
+                    <input
+                      id="escalation-reason"
+                      class="input"
+                      maxlength="200"
+                      placeholder="例如：连续两周未完成打卡，电话无法联系"
+                      required
+                    />
+                  </label>
+                  <label class="field field-wide">
+                    <span>说明</span>
+                    <textarea
+                      id="escalation-note"
+                      class="input"
+                      rows="3"
+                      maxlength="2000"
+                      placeholder="请描述已尝试的联系和服务，以及希望医护关注的问题。"
+                      required
+                    ></textarea>
+                  </label>
+                  <div class="form-action">
+                    <button class="button danger" type="submit">提交给医护</button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>最近服务记录</h2>
+                    <p>本机构对该患者的服务历史。</p>
+                  </div>
+                </div>
+                <div id="engagement-list" class="history-list"></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>升级记录</h2>
+                    <p>医护处理后状态会在这里更新。</p>
+                  </div>
+                </div>
+                <div id="escalation-list" class="history-list"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="合作方移动导航" hidden>
+      <button type="button" data-mobile-target="notifications">
+        <span>待办</span>
+        <i id="mobile-unread" class="mobile-unread" hidden></i>
+      </button>
+      <button type="button" data-mobile-target="requests">
+        <span>申请</span>
+      </button>
+      <button type="button" data-mobile-target="assignments">
+        <span>服务对象</span>
+      </button>
+      <button type="button" data-mobile-target="report">
+        <span>月报</span>
+      </button>
+      <button type="button" data-mobile-target="account">
+        <span>我的</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+    <script src="./app.js?v=20261128c"></script>
+    <footer class="app-footer"><span>© 2026 顺心健康 版权所有</span><span>慢病管理系统基于浙江大学CN112397173 A专利架构进行研发</span></footer>
+  </body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

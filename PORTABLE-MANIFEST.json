@@ -1,0 +1,55 @@
+{
+  "product": "顺心健康 · 慢病协同管理平台",
+  "packageVersion": "2026.12.22",
+  "packageType": "portable-source-installation",
+  "generatedAt": "2026-12-21T16:09:39.197Z",
+  "install": "sh install.sh",
+  "installMethod": "Docker Compose v2: PostgreSQL 16 + NestJS API + Nginx web (patient/clinician/admin/partner)",
+  "includedApps": [
+    "apps/api",
+    "apps/patient-app",
+    "apps/clinician-app",
+    "apps/admin-app",
+    "apps/partner-app"
+  ],
+  "publicEntrypoints": {
+    "patient": 8080,
+    "clinician": 8081,
+    "admin": 8082,
+    "partner": 8083,
+    "api": "127.0.0.1:3000"
+  },
+  "included": {
+    "apps": true,
+    "prismaMigrations": true,
+    "syntheticSeed": true,
+    "config": true,
+    "portableDockerfiles": true,
+    "docs": true,
+    "learningMicrosite": true
+  },
+  "excluded": {
+    "knowledgeBaseServices": true,
+    "knowledgeBaseData": true,
+    "knowledgeAdmin": true,
+    "displayApp": true,
+    "miniprogram": true,
+    "androidNativeProjects": true,
+    "productionData": true,
+    "productionEnv": true,
+    "credentials": true,
+    "nodeModules": true,
+    "buildOutputs": true,
+    "gitHistory": true,
+    "backups": true,
+    "logs": true
+  },
+  "fileCount": 532,
+  "sourceFileCount": 530,
+  "knownLimitations": [
+    "Knowledge base services/data are not included; KB_SERVICE_URL-dependent knowledge/nutrition generation needs an external service.",
+    "Docker image build and compose runtime require a Docker daemon; not executed during package assembly on the Windows build host (no Docker daemon).",
+    "Source builds/tests succeeded for API, patient-app and clinician-app from this staged package (API 15 tests, patient 44 tests, clinician 11 tests, clinician mobile build).",
+    "No open-source LICENSE is included; the rights holder must choose and add one before public GitHub upload."
+  ]
+}

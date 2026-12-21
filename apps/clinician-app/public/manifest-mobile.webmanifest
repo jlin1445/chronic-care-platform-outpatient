@@ -1,0 +1,20 @@
+{
+  "name": "顺心健康医护手机端",
+  "short_name": "医护端",
+  "description": "慢病协同管理平台医护手机工作台",
+  "lang": "zh-CN",
+  "start_url": "/m/",
+  "scope": "/m/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/m/brand-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,2125 @@
+// 慢病协同管理平台 — P1 数据模型
+// 说明：
+// 1) 文档用 snake_case 逻辑名；Prisma 字段用 camelCase，表名用 @@map 映射为 snake_case。
+// 2) 所有业务表带 tenantId；真实隔离靠 PostgreSQL RLS + 服务层 ABAC。
+// 3) 审计/actor 字段多数只存 UUID，不建强外键，避免删除/归档时阻塞审计。
+// 4) 这是 P1 草稿，迁移前需 DBA/安全评审。
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum OrgType {
+  health_authority
+  network
+  hospital
+  primary_care
+  department
+  site
+}
+
+enum AdminLevel {
+  city_health
+  district_health
+  street
+  community
+  tertiary
+  secondary
+  primary
+}
+
+enum BusinessLevel {
+  tertiary
+  secondary
+  primary
+}
+
+enum ServiceLevel {
+  tertiary
+  secondary
+  primary
+  none
+}
+
+enum OrgStatus {
+  active
+  suspended
+  closed
+}
+
+enum UserStatus {
+  active
+  locked
+  disabled
+}
+
+enum RoleCode {
+  patient
+  caregiver
+  health_manager
+  gp
+  specialist
+  pharmacist
+  rehab
+  dietitian
+  psych
+  social_worker
+  org_admin
+  region_admin
+  district_admin
+  network_admin
+  city_admin
+  sys_admin
+  auditor
+  dpo
+  regulator
+}
+
+enum Sex {
+  male
+  female
+  other
+  unknown
+}
+
+enum PatientStatus {
+  invited
+  pending_consent
+  active
+  paused
+  transferred
+  discharged
+  deceased
+  archived
+}
+
+enum ConsentPurpose {
+  care
+  referral
+  analytics
+  research
+  marketing
+  partner_service
+}
+
+enum ConditionStatus {
+  active
+  resolved
+  suspected
+}
+
+enum ObservationType {
+  blood_pressure
+  glucose
+  weight
+  waist
+  spo2
+  heart_rate
+  symptom
+  other
+}
+
+enum ObservationSource {
+  patient
+  clinician
+  device
+  lab
+  import
+}
+
+enum ObservationQuality {
+  valid
+  suspect
+  incomplete
+  corrected
+}
+
+enum ObservationFlag {
+  normal
+  high
+  low
+  critical
+}
+
+enum RiskLevel {
+  low
+  moderate
+  high
+  very_high
+}
+
+enum PlanStatus {
+  draft
+  pending_approval
+  active
+  superseded
+  closed
+}
+
+enum TaskType {
+  follow_up
+  monitoring
+  education
+  medication_review
+  referral
+  data_check
+}
+
+enum TaskStatus {
+  pending
+  in_progress
+  completed
+  skipped
+  overdue
+  cancelled
+}
+
+enum AlertSeverity {
+  S0
+  S1
+  S2
+  S3
+}
+
+enum AlertStatus {
+  open
+  acknowledged
+  in_progress
+  escalated
+  closed
+}
+
+enum AlertDisposition {
+  resolved
+  referred
+  patient_declined
+  unable_to_contact
+  false_positive
+}
+
+enum FollowUpType {
+  phone
+  video
+  clinic
+  home
+  message
+}
+
+enum FollowUpOutcome {
+  completed
+  declined
+  unable_to_contact
+}
+
+enum ReferralUrgency {
+  routine
+  urgent
+  emergency
+}
+
+enum ReferralStatus {
+  draft
+  sent
+  accepted
+  scheduled
+  completed
+  declined
+  cancelled
+  expired
+}
+
+enum MessageThreadStatus {
+  open
+  closed
+  archived
+}
+
+enum DocumentType {
+  lab_report
+  imaging_report
+  discharge_summary
+  outpatient_record
+  prescription
+  physical_exam
+  other
+}
+
+enum OcrStatus {
+  pending
+  done
+  failed
+}
+
+enum QuestionnaireInstrument {
+  phq9
+  gad7
+  cat
+  mmrc
+  mmas8
+}
+
+enum DeviceType {
+  blood_pressure
+  glucose
+  weight
+  spo2
+  heart_rate
+  cgm
+  other
+}
+
+enum DeviceStatus {
+  active
+  inactive
+  revoked
+}
+
+enum DataRequestType {
+  export
+  correct
+  delete
+  deactivate
+}
+
+enum DataRequestStatus {
+  received
+  verifying
+  processing
+  completed
+  rejected
+}
+
+enum AuditAction {
+  login
+  view
+  create
+  update
+  delete
+  export
+  print
+  share
+  break_glass
+  permission_change
+  rule_publish
+}
+
+enum AuditPurpose {
+  care
+  referral
+  quality
+  research
+  emergency
+  admin
+}
+
+enum AuditResult {
+  success
+  denied
+}
+
+enum RuleType {
+  red_flag
+  control_gap
+  care_gap
+  follow_up_due
+  medication_safety
+  adherence
+  data_quality
+  education
+}
+
+enum RuleStatus {
+  draft
+  in_review
+  approved
+  active
+  retired
+}
+
+enum EducationType {
+  article
+  video
+  faq
+  course
+  audio
+}
+
+enum EducationStatus {
+  draft
+  in_review
+  published
+  retired
+}
+
+enum NotificationChannel {
+  in_app
+  push
+  sms
+  email
+}
+
+enum NotificationStatus {
+  queued
+  sent
+  failed
+  read
+}
+
+// ---------------------------------------------------------------------------
+// Tenancy / organization / identity
+// ---------------------------------------------------------------------------
+
+model Tenant {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String   @db.VarChar(200)
+  regionCode String?  @db.VarChar(12)
+  status     String   @default("active") @db.VarChar(20)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+
+  organizations Organization[]
+  users         User[]
+  patients      Patient[]
+
+  @@map("tenants")
+}
+
+model ManagedOrganization {
+  id            String   @id @db.VarChar(80)
+  tenantId      String   @db.Uuid
+  name          String   @db.VarChar(200)
+  type          String   @db.VarChar(30)
+  adminLevel    String?  @db.VarChar(30)
+  serviceLevel  String?  @db.VarChar(30)
+  networkId     String?  @db.VarChar(80)
+  adminParentId String?  @db.VarChar(80)
+  path          String?  @db.Text
+  depth         Int?
+  regionCode    String   @db.VarChar(12)
+  createdBy     String   @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, adminParentId])
+  @@map("managed_organizations")
+}
+
+model OrganizationBranding {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  organizationId String   @unique @db.VarChar(80)
+  logo           Bytes    @db.ByteA
+  mimeType       String   @db.VarChar(50)
+  updatedBy      String   @db.Uuid
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId, organizationId])
+  @@map("organization_branding")
+}
+
+model TenantHoliday {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  date      DateTime @db.Date
+  name      String   @db.VarChar(40)
+  kind      String   @default("holiday") @db.VarChar(20)
+  createdBy String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([tenantId, date])
+  @@index([tenantId, date])
+  @@map("tenant_holidays")
+}
+
+model OrganizationOnCallTemplate {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  name       String   @db.VarChar(80)
+  shiftsJson Json     @db.JsonB
+  createdBy  String   @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId, createdAt])
+  @@map("organization_on_call_templates")
+}
+
+model OrganizationOnCall {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  organizationId String   @db.VarChar(80)
+  userId         String   @db.Uuid
+  weekdays       String   @default("1,2,3,4,5,6,7") @db.VarChar(20)
+  startMinute    Int      @default(0)
+  endMinute      Int      @default(1440)
+  active         Boolean  @default(true)
+  createdBy      String   @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId, organizationId, active])
+  @@index([tenantId, userId, active])
+  @@map("organization_on_call")
+}
+
+model Organization {
+  id               String         @id @default(uuid()) @db.Uuid
+  tenantId         String         @db.Uuid
+  adminParentId    String?        @db.Uuid
+  businessParentId String?        @db.Uuid
+  type             OrgType
+  adminLevel       AdminLevel?
+  serviceLevel     ServiceLevel?
+  networkId        String?        @db.VarChar(80)
+  businessLevel    BusinessLevel?
+  name             String         @db.VarChar(200)
+  path             String?        @db.Text
+  depth            Int?
+  regionCode       String         @db.VarChar(12)
+  isPlaceholder    Boolean        @default(false)
+  status           OrgStatus      @default(active)
+  capabilities     Json?          @db.JsonB
+  createdAt        DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @db.Timestamptz(6)
+
+  tenant           Tenant            @relation(fields: [tenantId], references: [id])
+  adminParent      Organization?     @relation("AdminOrgHierarchy", fields: [adminParentId], references: [id])
+  adminChildren    Organization[]    @relation("AdminOrgHierarchy")
+  businessParent   Organization?     @relation("BusinessOrgHierarchy", fields: [businessParentId], references: [id])
+  businessChildren Organization[]    @relation("BusinessOrgHierarchy")
+  patients         Patient[]
+  providers        ProviderProfile[]
+  teams            CareTeam[]
+  userRoles        UserRole[]
+  configs          OrgConfig[]
+  threads          MessageThread[]
+  referralsFrom    Referral[]        @relation("ReferralFrom")
+  referralsTo      Referral[]        @relation("ReferralTo")
+  referralSlots    ReferralSlot[]
+
+  @@index([tenantId, adminParentId])
+  @@index([tenantId, businessParentId])
+  @@index([tenantId, adminLevel, status])
+  @@index([tenantId, businessLevel, status])
+  @@index([tenantId, type, status])
+  @@map("organizations")
+}
+
+model User {
+  id                     String     @id @default(uuid()) @db.Uuid
+  tenantId               String     @db.Uuid
+  phoneEnc               Bytes
+  phoneHash              String     @db.Char(64)
+  username               String?    @db.VarChar(64)
+  nameEnc                Bytes
+  status                 UserStatus @default(active)
+  mfaEnabled             Boolean    @default(false)
+  mfaSecretEnc           Bytes?
+  mfaRecoveryHashes      String?    @db.Text
+  partnerOrgId           String?    @db.Uuid
+  partnerRole            String?    @db.VarChar(20)
+  organizationId         String?    @db.VarChar(80)
+  email                  String?    @db.VarChar(200)
+  passwordHash           String?    @db.VarChar(255)
+  tokenVersion           Int        @default(0)
+  passwordResetHash      String?    @db.Char(64)
+  passwordResetExpiresAt DateTime?  @db.Timestamptz(6)
+  accessStatus           String?    @db.VarChar(20)
+  accessSyncedAt         DateTime?  @db.Timestamptz(6)
+  accessNote             String?    @db.VarChar(500)
+  lastLoginAt            DateTime?  @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @db.Timestamptz(6)
+
+  tenant        Tenant               @relation(fields: [tenantId], references: [id])
+  partnerOrg    PartnerOrganization? @relation(fields: [partnerOrgId], references: [id])
+  roles         UserRole[]
+  patient       Patient?             @relation("PatientAccount")
+  provider      ProviderProfile?     @relation("ProviderUser")
+  participants  MessageParticipant[]
+  notifications Notification[]
+
+  @@unique([tenantId, phoneHash])
+  @@unique([tenantId, username])
+  @@index([tenantId, status])
+  @@map("users")
+}
+
+model UserRole {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  roleCode  RoleCode
+  orgId     String?  @db.Uuid
+  scopeType String?  @db.VarChar(30) // org / team / patient
+  scopeId   String?  @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  user User          @relation(fields: [userId], references: [id])
+  org  Organization? @relation(fields: [orgId], references: [id])
+
+  @@unique([userId, roleCode, orgId])
+  @@index([orgId, roleCode])
+  @@map("user_roles")
+}
+
+model ProviderProfile {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @unique @db.Uuid
+  orgId         String    @db.Uuid
+  title         String?   @db.VarChar(50)
+  specialty     String?   @db.VarChar(100)
+  licenseNoEnc  Bytes
+  licenseExpiry DateTime? @db.Date
+  practiceScope String?   @db.VarChar(200)
+  verifiedAt    DateTime? @db.Timestamptz(6)
+  verifiedBy    String?   @db.Uuid
+  status        String    @default("pending") @db.VarChar(20)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(6)
+
+  user            User                @relation("ProviderUser", fields: [userId], references: [id])
+  org             Organization        @relation(fields: [orgId], references: [id])
+  ledTeams        CareTeam[]          @relation("TeamLead")
+  teamMemberships CareTeamMember[]
+  assignments     PatientAssignment[]
+  followUps       FollowUp[]
+
+  @@index([orgId, status])
+  @@index([licenseExpiry])
+  @@map("provider_profiles")
+}
+
+// ---------------------------------------------------------------------------
+// Patients / consent / assignments
+// ---------------------------------------------------------------------------
+
+enum TransferStatus {
+  pending
+  released
+  accepted
+  rejected
+  cancelled
+}
+
+model PatientTransferRequest {
+  id                      String         @id @default(uuid()) @db.Uuid
+  tenantId                String         @db.Uuid
+  patientId               String         @db.Uuid
+  fromOrgId               String?        @db.VarChar(80)
+  toOrgId                 String         @db.VarChar(80)
+  status                  TransferStatus @default(pending)
+  reason                  String?        @db.Text
+  requestedBy             String         @db.Uuid
+  releasedAt              DateTime?      @db.Timestamptz(6)
+  releasedBy              String?        @db.Uuid
+  acceptedAt              DateTime?      @db.Timestamptz(6)
+  acceptedBy              String?        @db.Uuid
+  rejectedAt              DateTime?      @db.Timestamptz(6)
+  rejectedBy              String?        @db.Uuid
+  rejectedReason          String?        @db.Text
+  followUpAssignedTo      String?        @db.Uuid
+  followUpAssignedAt      DateTime?      @db.Timestamptz(6)
+  followUpEscalatedAt     DateTime?      @db.Timestamptz(6)
+  followUpEscalationCount Int            @default(0)
+  handoverJson            Json?          @db.JsonB
+  handoverSignedAt        DateTime?      @db.Timestamptz(6)
+  handoverSignedBy        String?        @db.Uuid
+  handoverAcknowledgedAt  DateTime?      @db.Timestamptz(6)
+  handoverAcknowledgedBy  String?        @db.Uuid
+  createdAt               DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt               DateTime       @updatedAt @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([tenantId, status, createdAt])
+  @@index([tenantId, toOrgId, status])
+  @@map("patient_transfer_requests")
+}
+
+model Patient {
+  id             String        @id @default(uuid()) @db.Uuid
+  tenantId       String        @db.Uuid
+  userId         String?       @unique @db.Uuid
+  mrn            String?       @db.VarChar(50)
+  nameEnc        Bytes
+  nameHash       String        @db.Char(64)
+  sex            Sex           @default(unknown)
+  birthDate      DateTime      @db.Date
+  idHash         String        @db.Char(64)
+  phoneEnc       Bytes?
+  regionCode     String        @db.VarChar(12)
+  organizationId String?       @db.VarChar(80)
+  residentOrgId  String?       @db.VarChar(80)
+  primaryOrgId   String        @db.Uuid
+  status         PatientStatus @default(invited)
+  riskLevel      RiskLevel?
+  createdAt      DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(6)
+
+  tenant               Tenant                   @relation(fields: [tenantId], references: [id])
+  user                 User?                    @relation("PatientAccount", fields: [userId], references: [id])
+  primaryOrg           Organization             @relation(fields: [primaryOrgId], references: [id])
+  consents             PatientConsent[]
+  conditions           Condition[]
+  observations         Observation[]
+  labs                 LabResult[]
+  medications          Medication[]
+  riskAssessments      RiskAssessment[]
+  carePlans            CarePlan[]
+  tasks                CareTask[]
+  alerts               Alert[]
+  followUps            FollowUp[]
+  threads              MessageThread[]
+  questionnaires       QuestionnaireResponse[]
+  devices              Device[]
+  documents            Document[]
+  referrals            Referral[]
+  educationAssignments EducationAssignment[]
+  statusEvents         PatientStatusEvent[]
+  assignments          PatientAssignment[]
+  careAccess           PatientCareAccess[]
+  breakGlassAccesses   BreakGlassAccess[]
+  breakGlassIncidents  BreakGlassIncident[]
+  dataRequests         DataRequest[]
+  baseline             PatientBaseline?
+  targets              PatientTarget?
+  lifestyleRecords     LifestyleRecord[]
+  partnerAssignments   ServiceAssignment[]
+  transferRequests     PatientTransferRequest[]
+  partnerRequests      PartnerServiceRequest[]
+  partnerEngagements   PartnerEngagement[]
+  partnerEscalations   PartnerEscalation[]
+
+  @@unique([tenantId, primaryOrgId, mrn])
+  @@index([tenantId, status])
+  @@index([tenantId, idHash])
+  @@index([tenantId, primaryOrgId])
+  @@index([tenantId, nameHash])
+  @@map("patients")
+}
+
+model PatientTarget {
+  id             String   @id @default(uuid()) @db.Uuid
+  patientId      String   @unique @db.Uuid
+  ldlTarget      Decimal? @db.Decimal(6, 2)
+  uricAcidTarget Decimal? @db.Decimal(8, 1)
+  note           String?  @db.Text
+  updatedBy      String?  @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@map("patient_targets")
+}
+
+model PatientBaseline {
+  id                       String   @id @default(uuid()) @db.Uuid
+  patientId                String   @unique @db.Uuid
+  age                      Int?     @db.SmallInt
+  contactPhone             String?  @db.VarChar(30)
+  currentAddress           String?  @db.VarChar(200)
+  heightCm                 Decimal? @db.Decimal(5, 2)
+  weightKg                 Decimal? @db.Decimal(5, 2)
+  waistCm                  Decimal? @db.Decimal(5, 2)
+  sex                      String?  @db.VarChar(10)
+  smokingStatus            String?  @db.VarChar(20)
+  alcoholUse               String?  @db.VarChar(30)
+  allergiesJson            Json?
+  familyHistoryJson        Json?
+  characteristicsJson      Json?
+  managementCategoriesJson Json?
+  updatedAt                DateTime @updatedAt @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@map("patient_baselines")
+}
+
+model PartnerOrganization {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  name       String   @db.VarChar(200)
+  apiKeyHash String   @unique @db.Char(64)
+  status     String   @default("active") @db.VarChar(20)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  assignments ServiceAssignment[]
+  engagements PartnerEngagement[]
+  escalations PartnerEscalation[]
+  requests    PartnerServiceRequest[]
+  members     User[]
+
+  @@index([tenantId, status])
+  @@map("partner_organizations")
+}
+
+model ServiceAssignment {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @db.Uuid
+  patientId    String    @db.Uuid
+  partnerOrgId String    @db.Uuid
+  memberId     String?   @db.Uuid
+  scopesJson   Json
+  status       String    @default("active") @db.VarChar(20)
+  startsAt     DateTime  @db.Timestamptz(6)
+  endsAt       DateTime? @db.Timestamptz(6)
+  createdBy    String    @db.Uuid
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  patient     Patient             @relation(fields: [patientId], references: [id])
+  partnerOrg  PartnerOrganization @relation(fields: [partnerOrgId], references: [id])
+  engagements PartnerEngagement[]
+  escalations PartnerEscalation[]
+
+  @@index([tenantId, patientId, status])
+  @@index([partnerOrgId, status])
+  @@map("service_assignments")
+}
+
+model PartnerServiceRequest {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @db.Uuid
+  patientId    String    @db.Uuid
+  partnerOrgId String    @db.Uuid
+  requestedBy  String    @db.Uuid
+  scopesJson   Json
+  note         String    @db.Text
+  status       String    @default("pending") @db.VarChar(20)
+  acceptedBy   String?   @db.Uuid
+  acceptedAt   DateTime? @db.Timestamptz(6)
+  assignmentId String?   @db.Uuid
+  rejectedBy   String?   @db.Uuid
+  rejectedAt   DateTime? @db.Timestamptz(6)
+  rejectReason String?   @db.Text
+  cancelledBy  String?   @db.Uuid
+  cancelledAt  DateTime? @db.Timestamptz(6)
+  cancelReason String?   @db.Text
+  completedAt  DateTime? @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  patient    Patient             @relation(fields: [patientId], references: [id])
+  partnerOrg PartnerOrganization @relation(fields: [partnerOrgId], references: [id])
+
+  @@index([partnerOrgId, status, createdAt])
+  @@index([patientId, createdAt])
+  @@map("partner_service_requests")
+}
+
+model PartnerEngagement {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @db.Uuid
+  patientId    String    @db.Uuid
+  partnerOrgId String    @db.Uuid
+  assignmentId String    @db.Uuid
+  memberId     String?   @db.Uuid
+  type         String    @db.VarChar(30)
+  outcome      String    @db.VarChar(30)
+  note         String    @db.Text
+  nextAt       DateTime? @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  patient    Patient             @relation(fields: [patientId], references: [id])
+  partnerOrg PartnerOrganization @relation(fields: [partnerOrgId], references: [id])
+  assignment ServiceAssignment   @relation(fields: [assignmentId], references: [id])
+
+  @@index([partnerOrgId, patientId, createdAt])
+  @@map("partner_engagements")
+}
+
+model PatientHealthAction {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  patientId   String    @db.Uuid
+  weekKey     String    @db.VarChar(12)
+  actionIndex Int
+  domain      String    @db.VarChar(80)
+  action      String    @db.Text
+  completed   Boolean   @default(false)
+  completedAt DateTime? @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@unique([patientId, weekKey, actionIndex])
+  @@index([patientId, weekKey])
+  @@map("patient_health_actions")
+}
+
+model FamilyManagementApplication {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @db.Uuid
+  patientId      String    @db.Uuid
+  organizationId String?   @db.VarChar(80)
+  familyId       String?   @db.Uuid
+  status         String    @default("pending") @db.VarChar(20)
+  reviewedBy     String?   @db.Uuid
+  reviewedAt     DateTime? @db.Timestamptz(6)
+  rejectReason   String?   @db.Text
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId, status, createdAt])
+  @@index([patientId, status])
+  @@map("family_management_applications")
+}
+
+model FamilyCareTask {
+  id                  String    @id @default(uuid()) @db.Uuid
+  tenantId            String    @db.Uuid
+  familyId            String    @db.Uuid
+  patientId           String    @db.Uuid
+  assignedToPatientId String    @db.Uuid
+  createdByUserId     String    @db.Uuid
+  createdByPatientId  String    @db.Uuid
+  type                String    @db.VarChar(30)
+  sourceType          String?   @db.VarChar(20)
+  sourceId            String?   @db.Uuid
+  title               String    @db.VarChar(120)
+  note                String?   @db.Text
+  dueAt               DateTime? @db.Timestamptz(6)
+  status              String    @default("pending") @db.VarChar(20)
+  completedAt         DateTime? @db.Timestamptz(6)
+  reminderCount       Int       @default(0)
+  lastRemindedAt      DateTime? @db.Timestamptz(6)
+  escalatedAt         DateTime? @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([familyId, status, dueAt])
+  @@map("family_care_tasks")
+}
+
+model FamilyAlertDeferral {
+  id              String    @id @default(uuid()) @db.Uuid
+  tenantId        String    @db.Uuid
+  patientId       String    @db.Uuid
+  recipientUserId String    @db.Uuid
+  alertId         String    @db.Uuid
+  scheduledAt     DateTime  @db.Timestamptz(6)
+  status          String    @default("pending") @db.VarChar(20)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(6)
+  sentAt          DateTime? @db.Timestamptz(6)
+
+  @@unique([alertId, recipientUserId])
+  @@index([status, scheduledAt])
+  @@map("family_alert_deferrals")
+}
+
+model FamilyMember {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  familyId       String   @db.Uuid
+  ownerPatientId String   @db.Uuid
+  patientId      String   @unique @db.Uuid
+  relationship   String   @db.VarChar(20)
+  status         String   @default("active") @db.VarChar(20)
+  shareHealth    Boolean  @default(true)
+  weeklyReportEnabled Boolean @default(true)
+  quietHoursEnabled Boolean @default(true)
+  quietStart     String   @default("22:00") @db.VarChar(5)
+  quietEnd       String   @default("07:00") @db.VarChar(5)
+  createdBy      String   @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([ownerPatientId, patientId])
+  @@index([familyId, status])
+  @@map("family_members")
+}
+
+model PartnerFollowUpTask {
+  id                  String    @id @default(uuid()) @db.Uuid
+  tenantId            String    @db.Uuid
+  patientId           String    @db.Uuid
+  partnerOrgId        String    @db.Uuid
+  assignmentId        String?   @db.Uuid
+  memberId            String?   @db.Uuid
+  prescriptionId      String?   @db.Uuid
+  serviceTaskId       String?   @db.Uuid
+  source              String    @db.VarChar(30)
+  title               String    @db.VarChar(120)
+  note                String    @db.Text
+  channel             String    @default("phone") @db.VarChar(20)
+  patientVisible      Boolean   @default(false)
+  patientResponse     String?   @db.VarChar(20)
+  patientRespondedAt  DateTime? @db.Timestamptz(6)
+  patientNote         String?   @db.Text
+  patientPreferredAt  DateTime? @db.Timestamptz(6)
+  dueAt               DateTime  @db.Timestamptz(6)
+  status              String    @default("pending") @db.VarChar(20)
+  outcome             String?   @db.VarChar(30)
+  completionNote      String?   @db.Text
+  serviceSummary      String?   @db.Text
+  nextContactAt       DateTime? @db.Timestamptz(6)
+  patientRating       Int?
+  patientFeedback     String?   @db.Text
+  ratedAt             DateTime? @db.Timestamptz(6)
+  clinicianAttention  String?   @db.VarChar(20)
+  clinicianId         String?   @db.Uuid
+  clinicianNote       String?   @db.Text
+  clinicianReviewedAt DateTime? @db.Timestamptz(6)
+  completedAt         DateTime? @db.Timestamptz(6)
+  createdBy           String    @db.Uuid
+  createdAt           DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([partnerOrgId, memberId, status, dueAt])
+  @@index([patientId, status])
+  @@map("partner_follow_up_tasks")
+}
+
+model PartnerSuggestion {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @db.Uuid
+  patientId      String    @db.Uuid
+  partnerOrgId   String    @db.Uuid
+  assignmentId   String    @db.Uuid
+  memberId       String?   @db.Uuid
+  type           String    @db.VarChar(20)
+  title          String    @db.VarChar(120)
+  contentJson    Json      @db.JsonB
+  sourceRefsJson Json?     @db.JsonB
+  status         String    @default("draft") @db.VarChar(24)
+  reviewerId     String?   @db.Uuid
+  reviewNote     String?   @db.Text
+  submittedAt    DateTime? @db.Timestamptz(6)
+  signedAt       DateTime? @db.Timestamptz(6)
+  sentAt         DateTime? @db.Timestamptz(6)
+  version        Int       @default(1)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([patientId, status, createdAt])
+  @@index([partnerOrgId, memberId, status])
+  @@map("partner_suggestions")
+}
+
+model PartnerEscalation {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @db.Uuid
+  patientId      String    @db.Uuid
+  partnerOrgId   String    @db.Uuid
+  assignmentId   String    @db.Uuid
+  memberId       String?   @db.Uuid
+  reason         String    @db.VarChar(200)
+  urgency        String    @db.VarChar(20)
+  note           String    @db.Text
+  status         String    @default("open") @db.VarChar(20)
+  resolution     String?   @db.VarChar(30)
+  resolutionNote String?   @db.Text
+  resolvedBy     String?   @db.Uuid
+  resolvedAt     DateTime? @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+
+  patient    Patient             @relation(fields: [patientId], references: [id])
+  partnerOrg PartnerOrganization @relation(fields: [partnerOrgId], references: [id])
+  assignment ServiceAssignment   @relation(fields: [assignmentId], references: [id])
+
+  @@index([partnerOrgId, status, createdAt])
+  @@index([tenantId, status, createdAt])
+  @@map("partner_escalations")
+}
+
+model LifestyleRecord {
+  id         String   @id @default(uuid()) @db.Uuid
+  patientId  String   @db.Uuid
+  domain     String   @db.VarChar(30)
+  dataJson   Json
+  recordedAt DateTime @db.Timestamptz(6)
+  source     String   @db.VarChar(30)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, recordedAt])
+  @@index([patientId, domain, recordedAt])
+  @@map("lifestyle_records")
+}
+
+model LoginEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  userId    String?  @db.Uuid
+  phoneHash String   @db.Char(64)
+  phoneMask String   @db.VarChar(20)
+  role      String?  @db.VarChar(30)
+  result    String   @db.VarChar(20)
+  reason    String?  @db.VarChar(100)
+  ip        String?  @db.VarChar(64)
+  userAgent String?  @db.VarChar(300)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, phoneHash, createdAt])
+  @@map("login_events")
+}
+
+model PatientInvite {
+  id                       String    @id @default(uuid()) @db.Uuid
+  tenantId                 String    @db.Uuid
+  name                     String    @db.VarChar(100)
+  phoneHash                String    @db.Char(64)
+  phoneEnc                 Bytes
+  organizationId           String    @db.VarChar(80)
+  diseasesJson             Json
+  characteristicsJson      Json?
+  managementCategoriesJson Json?
+  serviceTier              String    @default("free") @db.VarChar(10)
+  servicePackageId         String?   @db.Uuid
+  servicePackageCode       String?   @db.VarChar(40)
+  servicePackageName       String?   @db.VarChar(100)
+  serviceDurationMonths    Int?      @db.SmallInt
+  pathwayJson              Json?
+  pathwayVersion           String?   @db.VarChar(30)
+  birthDate                DateTime? @db.Date
+  sex                      String?   @db.VarChar(10)
+  idHash                   String?   @db.Char(64)
+  codeHash                 String    @db.Char(64)
+  expiresAt                DateTime  @db.Timestamptz(6)
+  usedAt                   DateTime? @db.Timestamptz(6)
+  revokedAt                DateTime? @db.Timestamptz(6)
+  createdBy                String    @db.Uuid
+  patientId                String?   @db.Uuid
+  createdAt                DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([tenantId, phoneHash, usedAt])
+  @@index([tenantId, expiresAt])
+  @@map("patient_invites")
+}
+
+model ServicePackage {
+  id                     String   @id @default(uuid()) @db.Uuid
+  tenantId               String   @db.Uuid
+  code                   String   @db.VarChar(40)
+  name                   String   @db.VarChar(100)
+  durationMonths         Int      @db.SmallInt
+  durationOptionsJson    Json?    @db.JsonB
+  benefitsJson           Json     @db.JsonB
+  customLabel            String?  @db.VarChar(100)
+  frequency              String?  @db.VarChar(30)
+  benefitFrequenciesJson Json?    @db.JsonB
+  status                 String   @default("active") @db.VarChar(20)
+  sortOrder              Int      @default(0)
+  createdAt              DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @db.Timestamptz(6)
+
+  @@unique([tenantId, code])
+  @@index([tenantId, status, sortOrder])
+  @@map("service_packages")
+}
+
+model PatientServiceSubscription {
+  id                     String    @id @default(uuid()) @db.Uuid
+  tenantId               String    @db.Uuid
+  patientId              String    @unique @db.Uuid
+  tier                   String    @default("free") @db.VarChar(10)
+  packageId              String?   @db.Uuid
+  packageCode            String?   @db.VarChar(40)
+  packageName            String?   @db.VarChar(100)
+  startAt                DateTime  @default(now()) @db.Timestamptz(6)
+  endAt                  DateTime? @db.Timestamptz(6)
+  status                 String    @default("free") @db.VarChar(20)
+  benefitFrequenciesJson Json?     @db.JsonB
+  renewalReminderAt      DateTime? @db.Timestamptz(6)
+  createdAt              DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt              DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId, status, endAt])
+  @@map("patient_service_subscriptions")
+}
+
+model PatientConsent {
+  id              String         @id @default(uuid()) @db.Uuid
+  patientId       String         @db.Uuid
+  purpose         ConsentPurpose
+  scopeJson       Json           @db.JsonB
+  version         String         @db.VarChar(30)
+  textHash        String         @db.Char(64)
+  recipientOrgId  String?        @db.VarChar(80)
+  recipientUserId String?        @db.Uuid
+  dataScopes      String[]       @default([])
+  expiresAt       DateTime?      @db.Timestamptz(6)
+  grantedAt       DateTime       @default(now()) @db.Timestamptz(6)
+  revokedAt       DateTime?      @db.Timestamptz(6)
+  evidenceUrl     String?        @db.Text
+  guardianId      String?        @db.Uuid
+  createdAt       DateTime       @default(now()) @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, purpose, grantedAt])
+  @@map("patient_consents")
+}
+
+model BreakGlassAccess {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @db.Uuid
+  patientId      String    @db.Uuid
+  userId         String    @db.Uuid
+  organizationId String?   @db.VarChar(80)
+  reason         String    @db.VarChar(500)
+  startsAt       DateTime  @default(now()) @db.Timestamptz(6)
+  expiresAt      DateTime  @db.Timestamptz(6)
+  revokedAt      DateTime? @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, userId, expiresAt])
+  @@index([tenantId, expiresAt])
+  @@map("break_glass_access")
+}
+
+model BreakGlassIncident {
+  id                 String    @id @default(uuid()) @db.Uuid
+  tenantId           String    @db.Uuid
+  breakGlassAccessId String    @unique @db.Uuid
+  patientId          String    @db.Uuid
+  userId             String    @db.Uuid
+  organizationId     String?   @db.VarChar(80)
+  riskLevel          String    @db.VarChar(20)
+  flags              String[]  @default([])
+  reason             String    @db.VarChar(500)
+  status             String    @default("open") @db.VarChar(20)
+  createdAt          DateTime  @default(now()) @db.Timestamptz(6)
+  acknowledgedAt     DateTime? @db.Timestamptz(6)
+  acknowledgedBy     String?   @db.Uuid
+  resolvedAt         DateTime? @db.Timestamptz(6)
+  resolvedBy         String?   @db.Uuid
+  resolutionNote     String?   @db.VarChar(500)
+  escalatedAt        DateTime? @db.Timestamptz(6)
+  escalationLevel    Int       @default(0)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([tenantId, status, riskLevel])
+  @@index([tenantId, createdAt])
+  @@map("break_glass_incidents")
+}
+
+model PatientCareAccess {
+  id                     String    @id @default(uuid()) @db.Uuid
+  tenantId               String    @db.Uuid
+  patientId              String    @db.Uuid
+  organizationId         String    @db.VarChar(80)
+  userId                 String?   @db.Uuid
+  role                   String    @default("co_manager") @db.VarChar(30)
+  status                 String    @default("active") @db.VarChar(20)
+  dataScopes             String[]  @default([])
+  purpose                String    @default("care") @db.VarChar(30)
+  expiresAt              DateTime? @db.Timestamptz(6)
+  consentReceiptId       String?   @db.Uuid
+  consentExceptionReason String?   @db.VarChar(200)
+  grantedBy              String    @db.Uuid
+  createdAt              DateTime  @default(now()) @db.Timestamptz(6)
+  revokedAt              DateTime? @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([tenantId, patientId, status])
+  @@index([tenantId, organizationId, status])
+  @@map("patient_care_access")
+}
+
+model CareTeam {
+  id             String   @id @default(uuid()) @db.Uuid
+  orgId          String   @db.Uuid
+  name           String   @db.VarChar(200)
+  leadProviderId String?  @db.Uuid
+  status         String   @default("active") @db.VarChar(20)
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  org          Organization        @relation(fields: [orgId], references: [id])
+  leadProvider ProviderProfile?    @relation("TeamLead", fields: [leadProviderId], references: [id])
+  members      CareTeamMember[]
+  assignments  PatientAssignment[]
+
+  @@index([orgId, status])
+  @@map("care_teams")
+}
+
+model CareTeamMember {
+  teamId     String    @db.Uuid
+  providerId String    @db.Uuid
+  role       String    @db.VarChar(30)
+  joinedAt   DateTime  @default(now()) @db.Timestamptz(6)
+  leftAt     DateTime? @db.Timestamptz(6)
+
+  team     CareTeam        @relation(fields: [teamId], references: [id])
+  provider ProviderProfile @relation(fields: [providerId], references: [id])
+
+  @@id([teamId, providerId])
+  @@index([providerId])
+  @@map("care_team_members")
+}
+
+model PatientAssignment {
+  id         String    @id @default(uuid()) @db.Uuid
+  patientId  String    @db.Uuid
+  teamId     String    @db.Uuid
+  providerId String?   @db.Uuid
+  role       String    @db.VarChar(30)
+  startAt    DateTime  @default(now()) @db.Timestamptz(6)
+  endAt      DateTime? @db.Timestamptz(6)
+  active     Boolean   @default(true)
+
+  patient  Patient          @relation(fields: [patientId], references: [id])
+  team     CareTeam         @relation(fields: [teamId], references: [id])
+  provider ProviderProfile? @relation(fields: [providerId], references: [id])
+
+  @@index([patientId, active])
+  @@index([teamId, active])
+  @@map("patient_assignments")
+}
+
+// ---------------------------------------------------------------------------
+// Clinical data
+// ---------------------------------------------------------------------------
+
+model Condition {
+  id          String          @id @default(uuid()) @db.Uuid
+  patientId   String          @db.Uuid
+  code        String          @db.VarChar(20)
+  codeSystem  String          @default("ICD-10") @db.VarChar(30)
+  display     String          @db.VarChar(200)
+  onsetDate   DateTime?       @db.Date
+  status      ConditionStatus @default(active)
+  confirmedBy String?         @db.Uuid
+  confirmedAt DateTime?       @db.Timestamptz(6)
+  source      String          @default("clinician") @db.VarChar(20)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, status])
+  @@map("conditions")
+}
+
+model Observation {
+  id         String             @id @default(uuid()) @db.Uuid
+  tenantId   String             @db.Uuid
+  patientId  String             @db.Uuid
+  type       ObservationType
+  code       String?            @db.VarChar(30)
+  valueNum   Decimal?           @db.Decimal(12, 4)
+  valueText  String?            @db.Text
+  unit       String?            @db.VarChar(30)
+  rawValue   Json?              @db.JsonB
+  measuredAt DateTime           @db.Timestamptz(6)
+  timezone   String             @default("Asia/Shanghai") @db.VarChar(50)
+  source     ObservationSource
+  deviceId   String?            @db.Uuid
+  enteredBy  String?            @db.Uuid
+  quality    ObservationQuality @default(valid)
+  flag       ObservationFlag?
+  note       String?            @db.Text
+  createdAt  DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime           @updatedAt @db.Timestamptz(6)
+
+  patient    Patient                @relation(fields: [patientId], references: [id])
+  device     Device?                @relation(fields: [deviceId], references: [id])
+  components ObservationComponent[]
+
+  @@index([patientId, type, measuredAt])
+  @@index([tenantId, measuredAt])
+  @@index([deviceId, measuredAt])
+  @@map("observations")
+}
+
+model ObservationComponent {
+  id            String  @id @default(uuid()) @db.Uuid
+  observationId String  @db.Uuid
+  code          String  @db.VarChar(30)
+  valueNum      Decimal @db.Decimal(12, 4)
+  unit          String  @db.VarChar(30)
+  refRange      String? @db.VarChar(50)
+
+  observation Observation @relation(fields: [observationId], references: [id])
+
+  @@unique([observationId, code])
+  @@index([code])
+  @@map("observation_components")
+}
+
+model LabResult {
+  id          String             @id @default(uuid()) @db.Uuid
+  patientId   String             @db.Uuid
+  panel       String?            @db.VarChar(50)
+  code        String             @db.VarChar(30)
+  valueNum    Decimal            @db.Decimal(12, 4)
+  unit        String             @db.VarChar(30)
+  refRange    String?            @db.VarChar(50)
+  collectedAt DateTime           @db.Timestamptz(6)
+  reportedAt  DateTime?          @db.Timestamptz(6)
+  labName     String?            @db.VarChar(200)
+  documentId  String?            @db.Uuid
+  quality     ObservationQuality @default(valid)
+  createdAt   DateTime           @default(now()) @db.Timestamptz(6)
+
+  patient  Patient   @relation(fields: [patientId], references: [id])
+  document Document? @relation(fields: [documentId], references: [id])
+
+  @@index([patientId, code, collectedAt])
+  @@map("lab_results")
+}
+
+model Medication {
+  id           String    @id @default(uuid()) @db.Uuid
+  patientId    String    @db.Uuid
+  name         String    @db.VarChar(200)
+  genericName  String?   @db.VarChar(200)
+  code         String?   @db.VarChar(50)
+  dose         Decimal?  @db.Decimal(12, 4)
+  doseUnit     String?   @db.VarChar(30)
+  frequency    String?   @db.VarChar(50)
+  route        String?   @db.VarChar(30)
+  startDate    DateTime? @db.Date
+  endDate      DateTime? @db.Date
+  prescriberId String?   @db.Uuid
+  source       String    @default("patient") @db.VarChar(20)
+  status       String    @default("active") @db.VarChar(20)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(6)
+
+  patient Patient         @relation(fields: [patientId], references: [id])
+  logs    MedicationLog[]
+
+  @@index([patientId, status])
+  @@map("medications")
+}
+
+model MedicationLog {
+  id           String    @id @default(uuid()) @db.Uuid
+  medicationId String    @db.Uuid
+  scheduledAt  DateTime  @db.Timestamptz(6)
+  takenAt      DateTime? @db.Timestamptz(6)
+  status       String    @db.VarChar(20) // taken / missed / late / unknown
+  reason       String?   @db.Text
+  reportedBy   String?   @db.Uuid
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  medication Medication @relation(fields: [medicationId], references: [id])
+
+  @@index([medicationId, scheduledAt])
+  @@map("medication_logs")
+}
+
+model RiskAssessment {
+  id          String    @id @default(uuid()) @db.Uuid
+  patientId   String    @db.Uuid
+  disease     String    @db.VarChar(50)
+  score       Decimal?  @db.Decimal(10, 4)
+  level       RiskLevel
+  inputsJson  Json      @db.JsonB
+  ruleVersion String    @db.VarChar(30)
+  assessedAt  DateTime  @default(now()) @db.Timestamptz(6)
+  assessedBy  String?   @db.Uuid
+  status      String    @default("draft") @db.VarChar(20)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, disease, assessedAt])
+  @@map("risk_assessments")
+}
+
+// ---------------------------------------------------------------------------
+// Plans / tasks / alerts / follow-up
+// ---------------------------------------------------------------------------
+
+model CarePlan {
+  id             String     @id @default(uuid()) @db.Uuid
+  patientId      String     @db.Uuid
+  title          String     @default("慢病管理计划") @db.VarChar(200)
+  version        Int
+  status         PlanStatus @default(draft)
+  createdBy      String     @db.Uuid
+  approvedBy     String?    @db.Uuid
+  signedAt       DateTime?  @db.Timestamptz(6)
+  startAt        DateTime?  @db.Timestamptz(6)
+  endAt          DateTime?  @db.Timestamptz(6)
+  goalsJson      Json       @db.JsonB
+  monitoringJson Json?      @db.JsonB
+  lifestyleJson  Json?      @db.JsonB
+  educationJson  Json?      @db.JsonB
+  followUpJson   Json?      @db.JsonB
+  escalationJson Json?      @db.JsonB
+  notes          String?    @db.Text
+  dietPlanJson   Json?      @db.JsonB
+  createdAt      DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(6)
+
+  patient Patient    @relation(fields: [patientId], references: [id])
+  tasks   CareTask[]
+
+  @@unique([patientId, version])
+  @@index([patientId, status])
+  @@map("care_plans")
+}
+
+model CareTask {
+  id             String     @id @default(uuid()) @db.Uuid
+  patientId      String     @db.Uuid
+  planId         String?    @db.Uuid
+  type           TaskType
+  title          String     @db.VarChar(200)
+  dueAt          DateTime   @db.Timestamptz(6)
+  recurrence     String?    @db.VarChar(50)
+  priority       Int        @default(0)
+  status         TaskStatus @default(pending)
+  assignedTo     String?    @db.Uuid
+  assignedRole   String?    @db.VarChar(30)
+  sourceRuleIds  String[]   @default([])
+  sourceDiseases String[]   @default([])
+  completedAt    DateTime?  @db.Timestamptz(6)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(6)
+
+  patient Patient     @relation(fields: [patientId], references: [id])
+  plan    CarePlan?   @relation(fields: [planId], references: [id])
+  events  TaskEvent[]
+
+  @@index([patientId, status, dueAt])
+  @@index([assignedTo, status, dueAt])
+  @@map("care_tasks")
+}
+
+model TaskEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  taskId    String   @db.Uuid
+  action    String   @db.VarChar(30)
+  actorId   String?  @db.Uuid
+  note      String?  @db.Text
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  task CareTask @relation(fields: [taskId], references: [id])
+
+  @@index([taskId, createdAt])
+  @@map("task_events")
+}
+
+model Alert {
+  id             String            @id @default(uuid()) @db.Uuid
+  patientId      String            @db.Uuid
+  severity       AlertSeverity
+  ruleId         String            @db.VarChar(50)
+  ruleVersion    String            @db.VarChar(30)
+  triggerJson    Json              @db.JsonB
+  dedupKey       String            @db.VarChar(200)
+  status         AlertStatus       @default(open)
+  assignedTo     String?           @db.Uuid
+  slaDueAt       DateTime          @db.Timestamptz(6)
+  acknowledgedAt DateTime?         @db.Timestamptz(6)
+  closedAt       DateTime?         @db.Timestamptz(6)
+  disposition    AlertDisposition?
+  closeNote      String?           @db.Text
+  closedBy       String?           @db.Uuid
+  snoozedUntil   DateTime?         @db.Timestamptz(6)
+  snoozeReason   String?           @db.Text
+  archivedAt     DateTime?         @db.Timestamptz(6)
+  testData       Boolean           @default(false)
+  createdAt      DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(6)
+
+  patient Patient      @relation(fields: [patientId], references: [id])
+  events  AlertEvent[]
+
+  @@index([patientId, status, severity])
+  @@index([status, slaDueAt])
+  @@index([status, archivedAt])
+  @@index([patientId, dedupKey, createdAt])
+  @@map("alerts")
+}
+
+model AlertEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  alertId   String   @db.Uuid
+  action    String   @db.VarChar(30)
+  actorId   String?  @db.Uuid
+  note      String?  @db.Text
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  alert Alert @relation(fields: [alertId], references: [id])
+
+  @@index([alertId, createdAt])
+  @@map("alert_events")
+}
+
+model FollowUp {
+  id                  String           @id @default(uuid()) @db.Uuid
+  patientId           String           @db.Uuid
+  type                FollowUpType
+  scheduledAt         DateTime?        @db.Timestamptz(6)
+  completedAt         DateTime?        @db.Timestamptz(6)
+  channel             String?          @db.VarChar(30)
+  outcome             FollowUpOutcome?
+  symptomsJson        Json?            @db.JsonB
+  measurementsJson    Json?            @db.JsonB
+  adherenceJson       Json?            @db.JsonB
+  barriersJson        Json?            @db.JsonB
+  assessment          String?          @db.Text
+  planChanges         String?          @db.Text
+  nextAt              DateTime?        @db.Timestamptz(6)
+  providerId          String           @db.Uuid
+  signedAt            DateTime?        @db.Timestamptz(6)
+  reminderCount       Int              @default(0)
+  lastRemindedAt      DateTime?        @db.Timestamptz(6)
+  patientResponseJson Json?            @db.JsonB
+  taskMetaJson        Json?            @db.JsonB
+  createdAt           DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime         @updatedAt @db.Timestamptz(6)
+
+  patient  Patient         @relation(fields: [patientId], references: [id])
+  provider ProviderProfile @relation(fields: [providerId], references: [id])
+
+  @@index([patientId, scheduledAt])
+  @@index([providerId, completedAt])
+  @@map("follow_ups")
+}
+
+// ---------------------------------------------------------------------------
+// Messaging / education / questionnaires
+// ---------------------------------------------------------------------------
+
+model MessageThread {
+  id            String              @id @default(uuid()) @db.Uuid
+  patientId     String              @db.Uuid
+  orgId         String              @db.Uuid
+  subject       String?             @db.VarChar(200)
+  status        MessageThreadStatus @default(open)
+  lastMessageAt DateTime?           @db.Timestamptz(6)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime            @updatedAt @db.Timestamptz(6)
+
+  patient      Patient              @relation(fields: [patientId], references: [id])
+  org          Organization         @relation(fields: [orgId], references: [id])
+  messages     Message[]
+  participants MessageParticipant[]
+
+  @@index([patientId, lastMessageAt])
+  @@index([orgId, status])
+  @@map("message_threads")
+}
+
+model Message {
+  id          String    @id @default(uuid()) @db.Uuid
+  threadId    String    @db.Uuid
+  senderId    String    @db.Uuid
+  bodyEnc     Bytes
+  sentAt      DateTime  @default(now()) @db.Timestamptz(6)
+  readAt      DateTime? @db.Timestamptz(6)
+  attachments Json?     @db.JsonB
+  isInternal  Boolean   @default(false)
+
+  thread MessageThread @relation(fields: [threadId], references: [id])
+
+  @@index([threadId, sentAt])
+  @@map("messages")
+}
+
+model MessageParticipant {
+  threadId String    @db.Uuid
+  userId   String    @db.Uuid
+  role     String    @db.VarChar(30)
+  joinedAt DateTime  @default(now()) @db.Timestamptz(6)
+  leftAt   DateTime? @db.Timestamptz(6)
+
+  thread MessageThread @relation(fields: [threadId], references: [id])
+  user   User          @relation(fields: [userId], references: [id])
+
+  @@id([threadId, userId])
+  @@index([userId])
+  @@map("message_participants")
+}
+
+model EducationContent {
+  id            String          @id @default(uuid()) @db.Uuid
+  slug          String          @db.VarChar(100)
+  type          EducationType
+  title         String          @db.VarChar(200)
+  body          String?         @db.Text
+  mediaUrl      String?         @db.Text
+  tags          String[]        @default([])
+  source        String?         @db.Text
+  reviewerId    String?         @db.Uuid
+  version       String          @db.VarChar(20)
+  status        EducationStatus @default(draft)
+  effectiveFrom DateTime?       @db.Timestamptz(6)
+  effectiveTo   DateTime?       @db.Timestamptz(6)
+  createdAt     DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(6)
+
+  assignments EducationAssignment[]
+
+  @@unique([slug, version])
+  @@index([status, type])
+  @@map("education_contents")
+}
+
+model EducationAssignment {
+  id          String    @id @default(uuid()) @db.Uuid
+  patientId   String    @db.Uuid
+  contentId   String    @db.Uuid
+  assignedBy  String?   @db.Uuid
+  assignedAt  DateTime  @default(now()) @db.Timestamptz(6)
+  completedAt DateTime? @db.Timestamptz(6)
+  feedback    String?   @db.Text
+
+  patient Patient          @relation(fields: [patientId], references: [id])
+  content EducationContent @relation(fields: [contentId], references: [id])
+
+  @@index([patientId, completedAt])
+  @@map("education_assignments")
+}
+
+model QuestionnaireResponse {
+  id             String                  @id @default(uuid()) @db.Uuid
+  patientId      String                  @db.Uuid
+  instrument     QuestionnaireInstrument
+  version        String                  @db.VarChar(20)
+  answersJson    Json                    @db.JsonB
+  score          Decimal?                @db.Decimal(10, 4)
+  administeredAt DateTime                @db.Timestamptz(6)
+  reviewedBy     String?                 @db.Uuid
+  createdAt      DateTime                @default(now()) @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, instrument, administeredAt])
+  @@map("questionnaire_responses")
+}
+
+// ---------------------------------------------------------------------------
+// Devices / documents
+// ---------------------------------------------------------------------------
+
+model Device {
+  id           String       @id @default(uuid()) @db.Uuid
+  patientId    String       @db.Uuid
+  type         DeviceType
+  manufacturer String?      @db.VarChar(100)
+  model        String?      @db.VarChar(100)
+  serialEnc    Bytes?
+  firmware     String?      @db.VarChar(50)
+  status       DeviceStatus @default(active)
+  lastSyncAt   DateTime?    @db.Timestamptz(6)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(6)
+
+  patient      Patient         @relation(fields: [patientId], references: [id])
+  observations Observation[]
+  readings     DeviceReading[]
+
+  @@index([patientId, status])
+  @@map("devices")
+}
+
+model DeviceReading {
+  id         String             @id @default(uuid()) @db.Uuid
+  deviceId   String             @db.Uuid
+  patientId  String             @db.Uuid
+  type       ObservationType
+  valuesJson Json               @db.JsonB
+  recordedAt DateTime           @db.Timestamptz(6)
+  receivedAt DateTime           @default(now()) @db.Timestamptz(6)
+  quality    ObservationQuality @default(valid)
+  rawPayload Json?              @db.JsonB
+
+  device Device @relation(fields: [deviceId], references: [id])
+
+  @@index([deviceId, recordedAt])
+  @@index([patientId, recordedAt])
+  @@map("device_readings")
+}
+
+model Document {
+  id         String       @id @default(uuid()) @db.Uuid
+  patientId  String       @db.Uuid
+  type       DocumentType
+  objectKey  String       @db.Text
+  mime       String       @db.VarChar(100)
+  size       Int
+  sha256     String       @db.Char(64)
+  metadata   Json?        @db.JsonB
+  data       Bytes?
+  uploadedBy String       @db.Uuid
+  ocrStatus  OcrStatus    @default(pending)
+  verifiedBy String?      @db.Uuid
+  createdAt  DateTime     @default(now()) @db.Timestamptz(6)
+
+  patient    Patient     @relation(fields: [patientId], references: [id])
+  labResults LabResult[]
+
+  @@index([patientId, type, createdAt])
+  @@map("documents")
+}
+
+// ---------------------------------------------------------------------------
+// Referrals / status / audit
+// ---------------------------------------------------------------------------
+
+model Referral {
+  id                      String          @id @default(uuid()) @db.Uuid
+  patientId               String          @db.Uuid
+  fromOrgId               String          @db.Uuid
+  toOrgId                 String          @db.Uuid
+  reason                  String          @db.Text
+  urgency                 ReferralUrgency
+  summaryJson             Json            @db.JsonB
+  status                  ReferralStatus  @default(draft)
+  direction               String?         @db.VarChar(10)
+  fromOrgLevel            String?         @db.VarChar(30)
+  toOrgLevel              String?         @db.VarChar(30)
+  networkId               String?         @db.VarChar(50)
+  inNetwork               Boolean?        @default(true)
+  episodeId               String?         @db.VarChar(64)
+  parentReferralId        String?         @db.VarChar(64)
+  toDepartment            String?         @db.VarChar(100)
+  toDoctorId              String?         @db.VarChar(64)
+  appointmentAt           DateTime?       @db.Timestamptz(6)
+  diagnosis               String?         @db.Text
+  treatment               String?         @db.Text
+  medicationPlan          String?         @db.Text
+  returnPlan              String?         @db.Text
+  followUpAt              DateTime?       @db.Timestamptz(6)
+  appointmentStatus       String?         @db.VarChar(20)
+  patientConfirmedAt      DateTime?       @db.Timestamptz(6)
+  appointmentCancelledAt  DateTime?       @db.Timestamptz(6)
+  appointmentCancelReason String?         @db.Text
+  appointmentRemindedAt   DateTime?       @db.Timestamptz(6)
+  visitStatus             String?         @db.VarChar(20)
+  checkedInAt             DateTime?       @db.Timestamptz(6)
+  visitedAt               DateTime?       @db.Timestamptz(6)
+  noShowAt                DateTime?       @db.Timestamptz(6)
+  noShowReason            String?         @db.Text
+  rebookStatus            String?         @db.VarChar(20)
+  rebookPreferredAt       DateTime?       @db.Timestamptz(6)
+  rebookNote              String?         @db.Text
+  rebookRequestedAt       DateTime?       @db.Timestamptz(6)
+  rebookDecidedAt         DateTime?       @db.Timestamptz(6)
+  rebookDeclineReason     String?         @db.Text
+  rebookRemindedAt        DateTime?       @db.Timestamptz(6)
+  slotId                  String?         @db.VarChar(64)
+  createdBy               String          @db.Uuid
+  acceptedBy              String?         @db.Uuid
+  acceptedAt              DateTime?       @db.Timestamptz(6)
+  closedAt                DateTime?       @db.Timestamptz(6)
+  outcome                 String?         @db.Text
+  createdAt               DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt               DateTime        @updatedAt @db.Timestamptz(6)
+
+  patient Patient         @relation(fields: [patientId], references: [id])
+  fromOrg Organization    @relation("ReferralFrom", fields: [fromOrgId], references: [id])
+  toOrg   Organization    @relation("ReferralTo", fields: [toOrgId], references: [id])
+  events  ReferralEvent[]
+
+  @@index([patientId, status])
+  @@index([toOrgId, status])
+  @@map("referrals")
+}
+
+model ReferralSlot {
+  id         String    @id @default(uuid()) @db.Uuid
+  orgId      String    @db.Uuid
+  department String    @db.VarChar(100)
+  doctorId   String?   @db.VarChar(64)
+  startsAt   DateTime  @db.Timestamptz(6)
+  endsAt     DateTime? @db.Timestamptz(6)
+  capacity   Int       @default(1)
+  booked     Int       @default(0)
+  status     String    @default("active") @db.VarChar(20)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(6)
+
+  org Organization @relation(fields: [orgId], references: [id])
+
+  @@index([orgId, startsAt])
+  @@map("referral_slots")
+}
+
+model ReferralEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  referralId String   @db.Uuid
+  action     String   @db.VarChar(30)
+  actorId    String?  @db.Uuid
+  note       String?  @db.Text
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  referral Referral @relation(fields: [referralId], references: [id])
+
+  @@index([referralId, createdAt])
+  @@map("referral_events")
+}
+
+model PatientStatusEvent {
+  id         String         @id @default(uuid()) @db.Uuid
+  patientId  String         @db.Uuid
+  fromStatus PatientStatus?
+  toStatus   PatientStatus
+  reason     String?        @db.Text
+  actorId    String?        @db.Uuid
+  createdAt  DateTime       @default(now()) @db.Timestamptz(6)
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, createdAt])
+  @@map("patient_status_events")
+}
+
+model AuditLog {
+  id           String       @id @default(uuid()) @db.Uuid
+  tenantId     String       @db.Uuid
+  actorId      String       @db.Uuid
+  actorRole    String       @db.VarChar(30)
+  action       AuditAction
+  resourceType String       @db.VarChar(50)
+  resourceId   String?      @db.Uuid
+  patientId    String?      @db.Uuid
+  purpose      AuditPurpose
+  reason       String?      @db.Text
+  ip           String?      @db.Inet
+  userAgent    String?      @db.Text
+  requestId    String       @db.VarChar(64)
+  result       AuditResult
+  occurredAt   DateTime     @default(now()) @db.Timestamptz(6)
+  hashPrev     String?      @db.Char(64)
+  hash         String       @db.Char(64)
+
+  @@index([tenantId, occurredAt])
+  @@index([patientId, occurredAt])
+  @@index([actorId, occurredAt])
+  @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Rules / notifications / data rights / config
+// ---------------------------------------------------------------------------
+
+model RuleDefinition {
+  id            String         @id @default(uuid()) @db.Uuid
+  code          String         @db.VarChar(50)
+  version       String         @db.VarChar(30)
+  name          String         @db.VarChar(200)
+  disease       String         @db.VarChar(50)
+  type          RuleType
+  severity      AlertSeverity?
+  priority      Int            @default(0)
+  whenJson      Json           @db.JsonB
+  thenJson      Json           @db.JsonB
+  sourceJson    Json           @db.JsonB
+  status        RuleStatus     @default(draft)
+  approvedBy    String?        @db.Uuid
+  approvedAt    DateTime?      @db.Timestamptz(6)
+  effectiveFrom DateTime?      @db.Timestamptz(6)
+  effectiveTo   DateTime?      @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(6)
+
+  @@unique([code, version])
+  @@index([status, disease])
+  @@map("rule_definitions")
+}
+
+model RuleRun {
+  id          String   @id @default(uuid()) @db.Uuid
+  ruleId      String   @db.VarChar(50)
+  ruleVersion String   @db.VarChar(30)
+  patientId   String   @db.Uuid
+  inputHash   String   @db.Char(64)
+  result      Json     @db.JsonB
+  durationMs  Int?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([patientId, createdAt])
+  @@index([ruleId, ruleVersion, createdAt])
+  @@map("rule_runs")
+}
+
+model Notification {
+  id          String              @id @default(uuid()) @db.Uuid
+  userId      String              @db.Uuid
+  channel     NotificationChannel
+  template    String              @db.VarChar(100)
+  payloadJson Json                @db.JsonB
+  status      NotificationStatus  @default(queued)
+  sentAt      DateTime?           @db.Timestamptz(6)
+  readAt      DateTime?           @db.Timestamptz(6)
+  createdAt   DateTime            @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status, createdAt])
+  @@map("notifications")
+}
+
+model DataRequest {
+  id          String            @id @default(uuid()) @db.Uuid
+  patientId   String            @db.Uuid
+  type        DataRequestType
+  status      DataRequestStatus @default(received)
+  requestedAt DateTime          @default(now()) @db.Timestamptz(6)
+  verifiedAt  DateTime?         @db.Timestamptz(6)
+  completedAt DateTime?         @db.Timestamptz(6)
+  evidenceUrl String?           @db.Text
+  handledBy   String?           @db.Uuid
+  note        String?           @db.Text
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, status])
+  @@map("data_requests")
+}
+
+model OrgConfig {
+  orgId     String   @db.Uuid
+  key       String   @db.VarChar(100)
+  valueJson Json     @db.JsonB
+  version   Int      @default(1)
+  updatedBy String?  @db.Uuid
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  org Organization @relation(fields: [orgId], references: [id])
+
+  @@id([orgId, key])
+  @@map("org_configs")
+}
+
+
+model DataImportBatch {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.VarChar(80)
+  organizationId String?  @db.VarChar(80)
+  uploadedBy     String   @db.VarChar(80)
+  fileName       String   @db.VarChar(255)
+  sourceType     String   @default("excel") @db.VarChar(20)
+  status         String   @default("completed") @db.VarChar(20)
+  totalRows      Int      @default(0)
+  importedRows   Int      @default(0)
+  skippedRows    Int      @default(0)
+  errorRows      Int      @default(0)
+  importedIds    Json     @default("[]") @db.JsonB
+  rolledBackAt   DateTime? @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([tenantId, organizationId, createdAt])
+  @@map("data_import_batches")
+}
+
+
+model ExternalPatientIdentifier {
+  id               String   @id @default(uuid()) @db.Uuid
+  tenantId         String   @db.VarChar(80)
+  organizationId   String?  @db.VarChar(80)
+  patientId        String   @db.VarChar(80)
+  sourceSystem     String   @default("HIS") @db.VarChar(30)
+  externalPatientId String  @db.VarChar(100)
+  createdBy        String?  @db.VarChar(80)
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([tenantId, sourceSystem, externalPatientId])
+  @@index([patientId])
+  @@map("external_patient_identifiers")
+}
+
+
+model PatientExportRequest {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.VarChar(80)
+  organizationId String?  @db.VarChar(80)
+  requestedBy    String   @db.VarChar(80)
+  patientIds     Json     @db.JsonB
+  fromDate       DateTime? @db.Date
+  toDate         DateTime? @db.Date
+  status         String   @default("pending") @db.VarChar(20)
+  reviewedBy     String?  @db.VarChar(80)
+  reviewedAt     DateTime? @db.Timestamptz(6)
+  reviewNote     String?  @db.Text
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId, status, createdAt])
+  @@index([requestedBy, createdAt])
+  @@map("patient_export_requests")
+}
+
+
+model ExportJob {
+  id              String    @id @default(uuid()) @db.Uuid
+  tenantId        String    @db.VarChar(80)
+  organizationId  String?   @db.VarChar(80)
+  requestedBy     String    @db.VarChar(80)
+  requestedByRole String    @db.VarChar(30)
+  approvalRequestId String?  @db.VarChar(80)
+  patientIds      Json      @db.JsonB
+  fromDate        DateTime? @db.Date
+  toDate          DateTime? @db.Date
+  status          String    @default("pending") @db.VarChar(20)
+  fileName        String?   @db.VarChar(200)
+  filePath        String?   @db.Text
+  fileSize        Int?
+  fileData        Bytes?
+  error           String?   @db.Text
+  createdAt       DateTime  @default(now()) @db.Timestamptz(6)
+  startedAt       DateTime? @db.Timestamptz(6)
+  completedAt     DateTime? @db.Timestamptz(6)
+  expiresAt       DateTime? @db.Timestamptz(6)
+
+  @@index([tenantId, status, createdAt])
+  @@index([requestedBy, createdAt])
+  @@map("export_jobs")
+}
+
+
+model ImportJob {
+  id              String    @id @default(uuid()) @db.Uuid
+  tenantId        String    @db.VarChar(80)
+  organizationId  String?   @db.VarChar(80)
+  requestedBy     String    @db.VarChar(80)
+  requestedByRole String    @db.VarChar(30)
+  fileName        String    @db.VarChar(200)
+  mimeType        String?   @db.VarChar(120)
+  fileData        Bytes?
+  status          String    @default("pending") @db.VarChar(20)
+  resultJson      Json?     @db.JsonB
+  batchId         String?   @db.VarChar(80)
+  error           String?   @db.Text
+  createdAt       DateTime  @default(now()) @db.Timestamptz(6)
+  startedAt       DateTime? @db.Timestamptz(6)
+  completedAt     DateTime? @db.Timestamptz(6)
+
+  @@index([tenantId, status, createdAt])
+  @@index([requestedBy, createdAt])
+  @@map("import_jobs")
+}
+
+
+model WorkerHeartbeat {
+  workerId   String   @id @db.VarChar(120)
+  lastSeenAt DateTime @default(now()) @db.Timestamptz(6)
+  startedAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("worker_heartbeats")
+}
+
+
+model HeavyTaskLease {
+  id        String   @id @default(uuid()) @db.Uuid
+  scope     String   @db.VarChar(30)
+  key       String   @db.VarChar(160)
+  holder    String   @db.VarChar(160)
+  expiresAt DateTime @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([scope, expiresAt])
+  @@index([key, expiresAt])
+  @@map("heavy_task_leases")
+}

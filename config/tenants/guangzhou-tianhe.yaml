@@ -1,0 +1,7525 @@
+schemaVersion: "1.0"
+kind: TenantConfig
+metadata:
+  tenantId: guangzhou-tianhe
+  name: 广州市天河区城市医疗集团
+  version: "0.1.0"
+  status: draft
+  implementationProfile: docs/13-implementation-profile.md
+  memberList: docs/14-tianhe-community-health-centers.md
+  createdAt: "2026-10-31"
+  updatedAt: "2026-10-31"
+
+inherits: platform-defaults
+
+region:
+  country: CN
+  province: 广东省
+  city: 广州市
+  district: 天河区
+  regionCode: "440106"
+  timezone: Asia/Shanghai
+  locale: zh-CN
+  currency: CNY
+
+hierarchy:
+  admin:
+    levels:
+      - code: city_health
+        order: 1
+        label: 市卫健
+      - code: district_health
+        order: 2
+        label: 区卫健
+      - code: tertiary
+        order: 3
+        label: 三级医疗机构
+      - code: secondary
+        order: 4
+        label: 二级医疗机构
+      - code: street
+        order: 5
+        label: 街道社区卫生服务中心
+      - code: community
+        order: 6
+        label: 社区服务站
+      - code: primary
+        order: 7
+        label: 一级医疗机构
+    allowCrossLevelSupervision: true
+  business:
+    levels:
+      - code: tertiary
+        order: 1
+        label: 三级医疗机构
+      - code: secondary
+        order: 2
+        label: 二级医疗机构
+      - code: primary
+        order: 3
+        label: 一级医疗机构/社区卫生服务中心
+
+branding:
+  displayName: 广州市天河区城市医疗集团
+  shortName: 天河城市医疗集团
+  logoUrl: null
+  primaryColor: "#0F766E"
+  serviceHotline: null
+  notes: "品牌素材由集团提供；未提供前使用中性占位。"
+
+diseases:
+  enabled:
+    - hypertension
+    - type_2_diabetes
+    - dyslipidemia
+  phase2:
+    - ckd
+    - copd
+    - coronary_heart_disease
+    - stroke
+  disabled:
+    - heart_failure
+    - obesity
+    - gout
+    - osteoporosis
+
+followUp:
+  weightChange:
+    windowDays: 30
+    thresholdPercent: 5
+    dedupeDays: 30
+    slaHours: 72
+
+channels:
+  patient:
+    # 首个实现：App 优先（React/Vite/Capacitor；PWA 可直接安装，H5 共用同一构建）
+    # 微信小程序作为后续适配层，不重复实现业务规则。
+    default: native_app
+    supported:
+      - native_app
+      - h5
+      - wechat_mini_program
+    implementation: "apps/patient-app (React/Vite/Capacitor)"
+    publicAccount: "用于科普、服务通知；不承载记录/患者360"
+  clinician:
+    # 首个实现：React/PWA 工作台先跑通处置闭环；Flutter 原生端后续补 S0 推送/电话升级。
+    default: web_pwa
+    supported:
+      - web_pwa
+      - native_app
+      - wecom
+    implementation: "apps/clinician-app (React/PWA first; Flutter native later)"
+    s0Escalation:
+      - native_push
+      - sms
+      - phone
+      - on_call_manager
+  admin:
+    default: web
+
+escalation:
+  s0:
+    ackSlaMinutes: 5
+    steps:
+      - delayMinutes: 0
+        channel: native_push
+        target: on_call_gp
+        label: "值班医生 App 推送"
+      - delayMinutes: 2
+        channel: sms
+        target: on_call_gp
+        label: "2 分钟未认领：短信"
+      - delayMinutes: 5
+        channel: phone
+        target: on_call_manager
+        label: "5 分钟未认领：电话值班负责人"
+    onCall:
+      gp:
+        name: "李医生"
+        phone: "13900000001"
+      manager:
+        name: "值班负责人"
+        phone: null
+      # 24x7 demo roster; replace with real weekly rotation before production.
+      schedule:
+        - days: [1, 2, 3, 4, 5, 6, 7]
+          start: "00:00"
+          end: "23:59"
+          target: gp
+    adapterStatus: "policy_only；native_push/sms/phone 尚未接真实供应商"
+
+pilot:
+  status: recommended_pending_approval
+  recommendedOrganizations:
+    - TH-CHC-04
+    - TH-CHC-05
+    - TH-CHC-06
+  rationale: "中心城区、靠近总医院、便于双向转诊与协同；属于运营推理，不是官方指定。"
+  patientSource: "在管高血压/T2DM/血脂异常患者，按知情同意自愿入组；不纳入急症/妊娠/临终患者。"
+  targetPatients: 100
+  durationMonths: 3
+  approvalRequiredFrom: "集团/区卫健局/临床负责人"
+
+integrations:
+  his:
+    status: not_connected
+    vendor: null
+    note: "待确认"
+  emr:
+    status: not_connected
+    vendor: null
+  lis:
+    status: not_connected
+    vendor: null
+  regional_platform:
+    status: not_connected
+    note: "如需对接广州市/天河区平台，按当地数据规范评估"
+  devices:
+    status: not_connected
+    vendors: []
+  sms:
+    status: not_connected
+    provider: null
+  push:
+    status: not_connected
+    provider: null
+
+compliance:
+  # 法律原则：谁提供诊疗/健康管理服务，谁对患者个人信息负责；平台方按委托处理。
+  dataController: "各实际提供诊疗/健康管理服务的医疗机构（按执业机构确定）"
+  jointController: "广州市天河区城市医疗集团（如作为统一管理主体，需签联合控制者/共享协议）"
+  processor: "平台建设/运营方（如有，需数据处理协议）"
+  dataControllerBasis: "PIPL/数据安全法：按实际服务关系确定控制者，不把‘集团’当然视为单一法人控制者"
+  onlineDiagnosis: false
+  onlinePrescription: false
+  aiDiagnosis: false
+  aiPrescription: false
+  medicalDeviceClaim: false
+  mlpsTargetLevel: 3
+  mlpsLevel: null
+  mlpsStatus: target_level_3_pending_grading
+  mlpsBasis: "敏感健康数据、多机构、区域平台；按三级目标设计，正式定级以公安/卫健备案为准"
+  crossBorderTransfer: false
+  pipiaStatus: pending
+  clinicalSignoffStatus: pending_simulation_only
+  clinicalGovernance:
+    leadInstitution: TH-JNUH
+    reviewingDepartments:
+      - 医务部
+      - 心内科
+      - 内分泌科
+      - 肾内科
+      - 药学部
+      - 护理部
+    interimUse: simulation_only
+    realPatientUseBlockedUntilSignoff: true
+  consentVersion: "v1-draft"
+  notes: "首版定位健康管理/协同，不做互联网诊疗与处方；规则仅可模拟，真实患者使用前必须完成临床/药学/护理/法务签批。"
+
+organizations:
+  # 行政 1-2 级：卫生行政
+
+  - id: TH-CITY-HEALTH
+    name: 广州市卫生健康委员会
+    shortName: 市卫健
+    type: health_authority
+    adminLevel: city_health
+    businessLevel: null
+    adminParentId: null
+    businessParentId: null
+    regionCode: "440100"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: TH-DISTRICT-HEALTH
+    name: 广州市天河区卫生健康局
+    shortName: 区卫健
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  # 三级总医院
+
+  - id: TH-NETWORK
+    name: 天河区城市医疗集团
+    shortName: 天河医疗集团
+    type: network
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-DISTRICT-HEALTH
+    businessParentId: null
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    parentStatus: configured_reference
+
+
+  - id: TH-JNUH
+    name: 暨南大学附属第一医院（广州天河区城市医疗集团总医院）
+    shortName: 暨大附一
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    parentStatus: configured_reference
+    address: 广州市天河区黄埔大道西613号
+    phone: null
+    phoneStatus: needs_verification
+
+  # 二级医院
+
+  - id: TH-PEOPLE
+    name: 广州市天河区人民医院
+    shortName: 天河区人民医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    businessParentStatus: configured_reference
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    parentStatus: reasoned_default_supervision
+    address: 广州市天河区东圃大马路13号
+    phone: "020-82308194-8013"
+    phoneStatus: needs_verification
+
+  - id: TH-TCM
+    name: 广州市天河区中医医院
+    shortName: 天河区中医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    businessParentStatus: configured_reference
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    parentStatus: reasoned_default_supervision
+    address: 广州市天河区黄埔大道中棠石路9号
+    phone: "020-32681855"
+    phoneStatus: needs_verification
+
+  - id: TH-MCH
+    name: 广州市天河区妇幼保健院
+    shortName: 天河区妇幼保健院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    businessParentStatus: configured_reference
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    parentStatus: reasoned_default_supervision
+    address: 广州市天河北路367号
+    phone: "18026287269"
+    phoneStatus: needs_verification
+
+  # 13 家社区卫生服务中心（名称来自 2024-12-25 官方成员名单；
+  # 地址/电话来自 2025-04-10 天河区卫健局延时诊疗公告。
+  # 行政监管：区卫健局直管（reasoned_default_supervision）。
+  # 业务责任：集团总医院牵头直管社区（reasoned_default_group_lead），
+  # 依据官方“总医院牵头、1/3 号源下沉社区”；未发现社区固定归属二级医院的公开依据。
+  # 如集团后续明确二级医院分区管理，可调整 businessParentId，不改核心代码。）
+
+  - id: TH-CHC-01
+    name: 广州市天河区沙河街道社区卫生服务中心
+    shortName: 沙河社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区先烈东横路10号4楼
+    phone: "13360564838"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  - id: TH-CHC-02
+    name: 广州市天河区五山街道社区卫生服务中心
+    shortName: 五山社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区五山街岳洲路22号
+    phone: "020-85282686"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  - id: TH-CHC-03
+    name: 广州市天河区车陂街道社区卫生服务中心
+    shortName: 车陂社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区旭景西街194号
+    phone: "020-82315957转8038"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  - id: TH-CHC-04
+    name: 广州市天河区石牌街道社区卫生服务中心
+    shortName: 石牌社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区天河北路571号
+    phone: "020-62866120"
+    phoneStatus: from_2025_delay_clinic_notice
+    note: "预防接种点另有天河北路569号一楼、龙口东路6号2号楼一楼。"
+
+  - id: TH-CHC-05
+    name: 广州市天河区天河南街道社区卫生服务中心
+    shortName: 天河南社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区黄埔大道西179号
+    phone: "020-82409200"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  - id: TH-CHC-06
+    name: 广州市天河区林和街道社区卫生服务中心
+    shortName: 林和社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区天河北路382号
+    phone: "18902308319"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  - id: TH-CHC-07
+    name: 广州市天河区沙东街道社区卫生服务中心
+    shortName: 沙东社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区广州大道北619号
+    phone: "020-83072419"
+    phoneStatus: from_2025_delay_clinic_notice
+    note: "预防接种门诊在619号之一三楼。"
+
+  - id: TH-CHC-08
+    name: 广州市天河区棠下街道社区卫生服务中心
+    shortName: 棠下社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区棠下街棠下涌东路3号
+    phone: "020-89915841"
+    phoneStatus: from_2025_delay_clinic_notice
+    note: "2026-09-18 区卫健局公示拟增加棠东村新庙前街12号执业地址；以实际开诊为准。"
+
+  - id: TH-CHC-09
+    name: 广州市天河区棠下街道第二社区卫生服务中心
+    shortName: 棠下第二社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区中山大道西枫叶路天乐径2-1
+    phone: "020-38471779转8034"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  - id: TH-CHC-10
+    name: 广州市天河区天园街道社区卫生服务中心
+    shortName: 天园社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区中山大道190号骏景花园和风街3号
+    phone: "18028886631"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  - id: TH-CHC-11
+    name: 广州市天河区冼村街道社区卫生服务中心
+    shortName: 冼村社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区兴盛路10号
+    phone: "020-37067528"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  - id: TH-CHC-12
+    name: 广州市天河区猎德街道社区卫生服务中心
+    shortName: 猎德社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区猎德街海文路9号1-3层（临江大道与猎德大道交汇处）
+    phone: "020-31035000"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  - id: TH-CHC-13
+    name: 广州市天河区前进街道社区卫生服务中心
+    shortName: 前进社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: TH-JNUH
+    parentStatus: reasoned_default_supervision
+    businessParentStatus: reasoned_default_group_lead
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    address: 天河区前进街桃园中路278号
+    phone: "020-32051519"
+    phoneStatus: from_2025_delay_clinic_notice
+
+  # 科室（不参与行政/业务层级）
+
+  - id: TH-DEPT-CARDIO
+    name: 心内科
+    shortName: 心内科
+    type: department
+    adminLevel: null
+    businessLevel: null
+    adminParentId: TH-JNUH
+    businessParentId: TH-JNUH
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+
+  - id: TH-DEPT-ENDO
+    name: 内分泌科
+    shortName: 内分泌科
+    type: department
+    adminLevel: null
+    businessLevel: null
+    adminParentId: TH-JNUH
+    businessParentId: TH-JNUH
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+
+  - id: TH-DEPT-NEPH
+    name: 肾内科
+    shortName: 肾内科
+    type: department
+    adminLevel: null
+    businessLevel: null
+    adminParentId: TH-JNUH
+    businessParentId: TH-JNUH
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+
+  - id: TH-DEPT-PHARM
+    name: 药学部
+    shortName: 药学部
+    type: department
+    adminLevel: null
+    businessLevel: null
+    adminParentId: TH-JNUH
+    businessParentId: TH-JNUH
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+
+  - id: TH-DEPT-GP
+    name: 全科诊室（沙河社区）
+    shortName: 全科诊室
+    type: department
+    adminLevel: null
+    businessLevel: null
+    adminParentId: TH-CHC-01
+    businessParentId: TH-CHC-01
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+
+  - id: TH-DEPT-CHRONIC
+    name: 慢病健康管理中心（沙河社区）
+    shortName: 慢病中心
+    type: department
+    adminLevel: null
+    businessLevel: null
+    adminParentId: TH-CHC-01
+    businessParentId: TH-CHC-01
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+
+  # 4 家一体化管理社区卫生服务站（名称已确认；地址/电话待核实）
+
+  - id: TH-SITE-KANGCHENG
+    name: 广州市天河区黄村街道康城社区卫生服务站
+    shortName: 康城站
+    type: site
+    adminLevel: null
+    businessLevel: null
+    adminParentId: null
+    businessParentId: null
+    parentStatus: external_parent_pending
+    parentOrganizationName: 广州市天河区黄村街道社区卫生服务中心（集团外，待确认）
+    serviceArea: 黄村街道康城社区
+    regionCode: "440106"
+    status: active
+    isPlaceholder: true
+    address: null
+    phone: null
+    contactFallback: null
+
+  - id: TH-SITE-ZHIJIE
+    name: 广州市天河区天河南街道直街社区卫生服务站
+    shortName: 直街站
+    type: site
+    adminLevel: null
+    businessLevel: null
+    adminParentId: TH-CHC-05
+    businessParentId: TH-CHC-05
+    parentStatus: reasoned_default_name_based
+    serviceArea: 天河南街道直街社区
+    regionCode: "440106"
+    status: active
+    isPlaceholder: true
+    address: null
+    phone: null
+    contactFallback: "020-82409200"
+
+  - id: TH-SITE-TANGDONG
+    name: 广州市天河区棠下街道棠东社区卫生服务站
+    shortName: 棠东站
+    type: site
+    adminLevel: null
+    businessLevel: null
+    adminParentId: TH-CHC-08
+    businessParentId: TH-CHC-08
+    parentStatus: reasoned_default_name_based
+    serviceArea: 棠下街道棠东社区
+    regionCode: "440106"
+    status: active
+    isPlaceholder: true
+    address: null
+    phone: null
+    contactFallback: "020-89915841"
+
+  - id: TH-SITE-YANGJIDONG
+    name: 广州市天河区冼村街杨箕东社区卫生服务站
+    shortName: 杨箕东站
+    type: site
+    adminLevel: null
+    businessLevel: null
+    adminParentId: TH-CHC-11
+    businessParentId: TH-CHC-11
+    parentStatus: reasoned_default_name_based
+    serviceArea: 冼村街道杨箕东社区
+    regionCode: "440106"
+    status: active
+    isPlaceholder: true
+    address: null
+    phone: null
+    contactFallback: "020-37067528"
+
+  # 广州市行政区节点：便于按地址所在区县归集医疗机构。
+  # 天河区仍使用既有 TH-DISTRICT-HEALTH，避免破坏已绑定账号和数据。
+
+  - id: GZ-DISTRICT-YUEXIU
+    name: 广州市越秀区卫生健康局
+    shortName: 越秀区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: GZ-DISTRICT-LIWAN
+    name: 广州市荔湾区卫生健康局
+    shortName: 荔湾区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: GZ-DISTRICT-HAIZHU
+    name: 广州市海珠区卫生健康局
+    shortName: 海珠区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: GZ-DISTRICT-BAIYUN
+    name: 广州市白云区卫生健康局
+    shortName: 白云区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: GZ-DISTRICT-HUANGPU
+    name: 广州市黄埔区卫生健康局
+    shortName: 黄埔区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: GZ-DISTRICT-PANYU
+    name: 广州市番禺区卫生健康局
+    shortName: 番禺区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: GZ-DISTRICT-HUADU
+    name: 广州市花都区卫生健康局
+    shortName: 花都区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: GZ-DISTRICT-NANSHA
+    name: 广州市南沙区卫生健康局
+    shortName: 南沙区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: GZ-DISTRICT-CONGHUA
+    name: 广州市从化区卫生健康局
+    shortName: 从化区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440117"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  - id: GZ-DISTRICT-ZENGCHENG
+    name: 广州市增城区卫生健康局
+    shortName: 增城区卫健局
+    type: health_authority
+    adminLevel: district_health
+    businessLevel: null
+    adminParentId: TH-CITY-HEALTH
+    businessParentId: null
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    parentStatus: confirmed
+    address: null
+    phone: null
+
+  # 海珠区医疗机构目录（2026-07 广州市/海珠区卫健官方公开信息）。
+  # directoryOnly=true：进入机构目录，但不计入天河区在营社区卫生服务中心数量。
+
+  - id: HZ-ZJ
+    name: 南方医科大学珠江医院
+    shortName: 珠江医院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: 广州市海珠区工业大道中253号
+    phone: null
+    phoneStatus: needs_verification
+
+  - id: HZ-GY2
+    name: 广州医科大学附属第二医院
+    shortName: 广医二院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: 广州市海珠区昌岗东路250号
+    phone: null
+    phoneStatus: needs_verification
+
+  - id: HZ-GD2
+    name: 广东省第二人民医院
+    shortName: 省二医
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: 广州市海珠区新港中路466号
+    phone: null
+    phoneStatus: needs_verification
+
+  - id: HZ-RCH
+    name: 广州市红十字会医院
+    shortName: 市红会医院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: 广州市海珠区同福中路396号
+    phone: null
+    phoneStatus: needs_verification
+
+  - id: HZ-TCM
+    name: 广州市海珠区中医医院
+    shortName: 海珠区中医医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: 广州市海珠区前进路南园大街1号之一
+    phone: null
+    phoneStatus: needs_verification
+
+  - id: HZ-MCH
+    name: 广州市海珠区妇幼保健院
+    shortName: 海珠区妇幼保健院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: 广州市海珠区江南西路杏园大街15号
+    phone: null
+    phoneStatus: needs_verification
+
+  - id: HZ-JN
+    name: 广东江南医院
+    shortName: 江南医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: 广州市海珠区敦和路3号
+    phone: null
+    phoneStatus: needs_verification
+
+  - id: HZ-CHC-01
+    name: 广州市海珠区赤岗街社区卫生服务中心
+    shortName: 赤岗社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 赤岗街道
+    address: 广州市海珠区赤岗北路18号泓景花园B区首层
+    phone: "020-89663426"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-02
+    name: 广州市海珠区新港街社区卫生服务中心
+    shortName: 新港社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 新港街道
+    address: 广州市海珠区新港西路东晓南路71-87（单）号二层
+    phone: "020-34133276"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-03
+    name: 广州市海珠区昌岗街社区卫生服务中心
+    shortName: 昌岗社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 昌岗街道
+    address: 广州市海珠区江南大道中穗花新村二巷12号之一
+    phone: "020-84071013"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-04
+    name: 广州市海珠区江南中街社区卫生服务中心
+    shortName: 江南中社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 江南中街道
+    address: 广州市海珠区宝业路骏园东街10号301房
+    phone: "020-84446463"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-05
+    name: 广州市海珠区滨江街社区卫生服务中心
+    shortName: 滨江社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 滨江街道
+    address: 广州市海珠区南华东路636号（医疗门诊）
+    phone: "020-89229592"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-06
+    name: 广州市海珠区素社街社区卫生服务中心
+    shortName: 素社社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 素社街道
+    address: 广州市海珠区纺织路1号中海名都花园名都四街9、11、13、15号
+    phone: "020-89032750"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-07
+    name: 广州市海珠区海幢街社区卫生服务中心
+    shortName: 海幢社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 海幢街道
+    address: 广州市海珠区同庆二街8号3楼
+    phone: "020-34370696"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-08
+    name: 广州市海珠区南华西街社区卫生服务中心
+    shortName: 南华西社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 南华西街道
+    address: 广州市海珠区同福西路217号
+    phone: "020-34374159"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-09
+    name: 广州市海珠区龙凤街社区卫生服务中心
+    shortName: 龙凤社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 龙凤街道
+    address: 广州市海珠区工业大道北77号
+    phone: "020-34039669"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-10
+    name: 广州市海珠区沙园街社区卫生服务中心
+    shortName: 沙园社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 沙园街道
+    address: 广州市海珠区工业大道水榕三街16号
+    phone: "020-84307991"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-11
+    name: 广州市海珠区南石头街社区卫生服务中心
+    shortName: 南石头社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 南石头街道
+    address: 广州市海珠区工业大道中广纸路21号
+    phone: "020-84356453"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-12
+    name: 广州市海珠区凤阳街社区卫生服务中心
+    shortName: 凤阳社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 凤阳街道
+    address: 广州市海珠区叠景中路184号、186号101房
+    phone: "020-61848898"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-13
+    name: 广州市海珠区瑞宝街社区卫生服务中心
+    shortName: 瑞宝社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 瑞宝街道
+    address: 广州市海珠区工业大道南420号
+    phone: "020-34442062"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-14
+    name: 广州市海珠区江海街社区卫生服务中心
+    shortName: 江海社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 江海街道
+    address: 广州市海珠区敦和路217号
+    phone: "020-34215960"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-15
+    name: 广州市海珠区琶洲街社区卫生服务中心
+    shortName: 琶洲社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 琶洲街道
+    address: 广州市海珠区新港东路2794-8、2794-32、2794-35
+    phone: "020-89305171"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-16
+    name: 广州市海珠区南洲街社区卫生服务中心
+    shortName: 南洲社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 南洲街道
+    address: 广州市海珠区南洲路88号罗马家园东盛街14、16、20号首层
+    phone: "020-84143870"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-17
+    name: 广州市海珠区华洲街社区卫生服务中心
+    shortName: 华洲社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 华洲街道
+    address: 广州市海珠区华洲街土华村新埗头东1号
+    phone: "020-89886139"
+    phoneStatus: from_2025_10_official
+
+  - id: HZ-CHC-18
+    name: 广州市海珠区官洲街社区卫生服务中心
+    shortName: 官洲社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: 官洲街道
+    address: 广州市海珠区赤沙路126、128号
+    phone: "020-89305661"
+    phoneStatus: from_2025_10_official
+
+  # 广州市各区首批重点机构目录（2026-11）：每个区至少覆盖三级、二级、一级各 1 家；
+  # 新增机构均为目录机构，不改变天河区 13 家在营社区卫生服务中心计数。
+  # 地址来自公开信息；未核实地址暂留空，后续按区卫健局公告补全。
+
+  - id: YX-SYSU1
+    name: 中山大学附属第一医院
+    shortName: 中山一院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市越秀区中山二路58号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: YX-ZJ
+    name: 广州市正骨医院
+    shortName: 正骨医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市越秀区东风中路449号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: YX-RM
+    name: 广州市越秀区人民街社区卫生服务中心
+    shortName: 人民社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市越秀区天成路晏公街10号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: LW-GY3
+    name: 广州医科大学附属第三医院
+    shortName: 广医三院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市荔湾区多宝路63号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: LW-RM
+    name: 广州市荔湾区人民医院
+    shortName: 荔湾区人民医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市荔湾区明心路3号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: LW-JH
+    name: 广州市荔湾区金花街社区卫生服务中心
+    shortName: 金花社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市荔湾区西华路298号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: PY-ZX
+    name: 广州市番禺区中心医院
+    shortName: 番禺区中心医院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市番禺区桥南街福愉东路8号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: PY-ZYY
+    name: 广州市番禺区中医院
+    shortName: 番禺区中医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市番禺区市桥街桥东路65号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: PY-SQ
+    name: 广州市番禺区市桥街社区卫生服务中心
+    shortName: 市桥社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: BY-NF
+    name: 南方医科大学南方医院
+    shortName: 南方医院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市白云区广州大道北1838号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: BY-FY
+    name: 广州市白云区妇幼保健院
+    shortName: 白云区妇幼保健院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市白云区机场路1128号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: BY-SY
+    name: 广州市白云区三元里街社区卫生服务中心
+    shortName: 三元里社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: HP-ZS
+    name: 中山大学附属第一医院东院
+    shortName: 中山一院东院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市黄埔区黄埔东路183号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: HP-ZYY
+    name: 广州市黄埔区中医医院
+    shortName: 黄埔区中医医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市黄埔区蟹山路3号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: HP-HP
+    name: 广州市黄埔区黄埔街社区卫生服务中心
+    shortName: 黄埔社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: HD-RM
+    name: 广州市花都区人民医院
+    shortName: 花都区人民医院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市花都区新华街曙光路48号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: HD-FY
+    name: 广州市花都区妇幼保健院
+    shortName: 花都区妇幼保健院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市花都区新华街建设路51号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: HD-XH
+    name: 广州市花都区新华街社区卫生服务中心
+    shortName: 新华社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: NS-SY
+    name: 广州市第一人民医院南沙医院
+    shortName: 市一南沙医院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市南沙区丰泽东路105号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: NS-FY
+    name: 广州市南沙区妇幼保健院
+    shortName: 南沙区妇幼保健院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市南沙区海傍路103号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: NS-NS
+    name: 广州市南沙区南沙街社区卫生服务中心
+    shortName: 南沙社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: CH-WY
+    name: 南方医科大学第五附属医院
+    shortName: 南医五院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-CONGHUA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440117"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市从化区从城大道566号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: CH-ZYY
+    name: 广州市从化区中医医院
+    shortName: 从化区中医医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-CONGHUA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440117"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市从化区街口街镇北路21号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: CH-JK
+    name: 广州市从化区街口街社区卫生服务中心
+    shortName: 街口社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-CONGHUA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440117"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: ZC-RM
+    name: 广州市增城区人民医院
+    shortName: 增城区人民医院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市增城区增江街光明东路1号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: ZC-ZYY
+    name: 广州市增城区中医医院
+    shortName: 增城区中医医院
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市增城区荔城街民生路50号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: ZC-LC
+    name: 广州市增城区荔城街社区卫生服务中心
+    shortName: 荔城社区
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: TH-SYSU3
+    name: 中山大学附属第三医院
+    shortName: 中山三院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市天河区天河路600号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: TH-SMU3
+    name: 南方医科大学第三附属医院
+    shortName: 南医三院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市天河区中山大道西183号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  - id: TH-12H
+    name: 广州市第十二人民医院
+    shortName: 市十二医院
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: '广州市天河区天强路1号'
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 首批重点机构
+
+  # 广州市各区社区卫生服务中心（来源：广州市疾控中心《2025年广州市基层医疗卫生服务机构信息》，截止2025-04-29）。
+  # 仅新增缺失中心；既有海珠区、天河区中心保留原 ID；全部为目录机构。
+
+  - id: YX-CHC-101
+    name: "广州市越秀区洪桥街社区卫生服务中心"
+    shortName: "洪桥街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "洪桥街"
+    address: "广州市越秀区小北路小石街3号、小北路111号首层\\夹层\\二层"
+    phone: "020-83517551"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-102
+    name: "广州市越秀区北京街社区卫生服务中心"
+    shortName: "北京街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "北京街"
+    address: "广州市越秀区广卫路21号（广卫院区）"
+    phone: "020-83332858"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-103
+    name: "广州市越秀区六榕街社区卫生服务中心"
+    shortName: "六榕街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "六榕街"
+    address: "广州市越秀区解放北路迎宾路10号(六榕院区）"
+    phone: "020-83333411"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-104
+    name: "广州市越秀区流花街社区卫生服务中心"
+    shortName: "流花街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "流花街"
+    address: "广州市越秀区解放北路桂花岗东一号综合楼一至四层"
+    phone: "020-86233782"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-105
+    name: "广州市越秀区光塔街社区卫生服务中心"
+    shortName: "光塔街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "光塔街"
+    address: "广州市越秀区海珠中路83号之一（海珠中院区）"
+    phone: "020-81887803"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-106
+    name: "广州市越秀区东山街社区卫生服务中心"
+    shortName: "东山街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "东山街"
+    address: "广州市越秀区寺右北一街三巷五号"
+    phone: "020-87373482"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-107
+    name: "广州市越秀区农林街社区卫生服务中心"
+    shortName: "农林街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "农林街"
+    address: "广州市越秀区农林下路19号之十"
+    phone: "020-61336462"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-108
+    name: "广州市越秀区梅花村街社区卫生服务中心"
+    shortName: "梅花村街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "梅花村街"
+    address: "广州市越秀区东风东路水均大街72号（水均院区）"
+    phone: "020-87328636"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-109
+    name: "广州市越秀区黄花岗街社区卫生服务中心"
+    shortName: "黄花岗街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "黄花岗街"
+    address: "广州市越秀区先烈中路永泰西约六号之三"
+    phone: "020-37588186"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-110
+    name: "广州市越秀区华乐街社区卫生服务中心"
+    shortName: "华乐街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "华乐街"
+    address: "广州市越秀区淘金西街16号首至四层"
+    phone: "020-83515102"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-111
+    name: "广州市越秀区建设街社区卫生服务中心"
+    shortName: "建设街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "建设街"
+    address: "广州市越秀区建设二马路14号"
+    phone: "020-83874886"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-112
+    name: "广州市越秀区大塘街社区卫生服务中心"
+    shortName: "大塘街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "大塘街"
+    address: "广州市越秀区德政中路拾桂坊16号（拾桂坊院区）、"
+    phone: "020-83753004"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-113
+    name: "广州市越秀区珠光街社区卫生服务中心"
+    shortName: "珠光街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "珠光街"
+    address: "广州市越秀区珠光路120号（仰忠院区）"
+    phone: "020-83529399"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-114
+    name: "广州市越秀区大东街社区卫生服务中心"
+    shortName: "大东街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "大东街"
+    address: "广州市越秀区东华东路623号"
+    phone: "020-87778763-8001"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-115
+    name: "广州市越秀区白云街社区卫生服务中心"
+    shortName: "白云街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "白云街"
+    address: "广州市越秀区白云路62号、广州市越秀区东华南路153-3号"
+    phone: "020-62728852"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-116
+    name: "广州市越秀区登峰街社区卫生服务中心"
+    shortName: "登峰街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "登峰街"
+    address: "广州市越秀区麓景东路29号"
+    phone: "020-83214130"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: YX-CHC-117
+    name: "广州市越秀区矿泉街社区卫生服务中心"
+    shortName: "矿泉街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "矿泉街"
+    address: "矿泉街社卫地址:瑶台西街291号"
+    phone: "020-32780039-8101"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-101
+    name: "广州市荔湾区华林街道社区卫生服务中心"
+    shortName: "华林街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "华林街"
+    address: "十八甫路23～29号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-102
+    name: "广州市荔湾区茶滘街道社区卫生服务中心"
+    shortName: "茶滘街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "茶滘街"
+    address: "荔湾区金兰路1号"
+    phone: "020-81407237"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-103
+    name: "广州市荔湾区东漖街道社区卫生服务中心"
+    shortName: "东漖街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "东漖街"
+    address: "东漖南路芳村花园中环街8-9号"
+    phone: "020-81806955"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-104
+    name: "广州市荔湾区多宝街道社区卫生服务中心"
+    shortName: "多宝街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "多宝街"
+    address: "黄沙大道8号141房、231房"
+    phone: "020-81000117"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-105
+    name: "广州市荔湾区昌华街道社区卫生服务中心"
+    shortName: "昌华街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "昌华街"
+    address: "门诊地址：黄沙大道148号102房"
+    phone: "020-81589776"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-106
+    name: "广州市荔湾区石围塘街道社区卫生服务中心"
+    shortName: "石围塘街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "石围塘街"
+    address: "桥东小区万盛街11号之二"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-107
+    name: "广州市荔湾区冲口街道社区卫生服务中心"
+    shortName: "冲口街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "冲口街"
+    address: "浣花东路塘边大街22号"
+    phone: "020-81007527"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-108
+    name: "广州市荔湾区中南街道社区卫生服务中心"
+    shortName: "中南街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "中南街"
+    address: "荔湾区海南赤岗冲口街3号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-109
+    name: "广州市荔湾区海龙街道社区卫生服务中心"
+    shortName: "海龙街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "海龙街"
+    address: "海龙街沁贤街1号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-110
+    name: "广州市荔湾区南源街道社区卫生服务中心"
+    shortName: "南源街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "南源街"
+    address: "南岸路荟文一街23号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-111
+    name: "广州市荔湾区逢源街道社区卫生服务中心"
+    shortName: "逢源街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "逢源街"
+    address: "逢源路167-1号"
+    phone: "18027385351"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-112
+    name: "广州市荔湾区白鹤洞街道社区卫生服务中心"
+    shortName: "白鹤洞街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "白鹤洞街"
+    address: "荔湾区金达街16、18号"
+    phone: "020-81777356"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-113
+    name: "广州市荔湾区彩虹街道社区卫生服务中心"
+    shortName: "彩虹街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "彩虹街"
+    address: "荔湾区周门路36-1号"
+    phone: "020-81035423"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-114
+    name: "广州市荔湾区龙津街道社区卫生服务中心"
+    shortName: "龙津街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "龙津街"
+    address: "荔湾区龙津东路705、707号"
+    phone: "020-81091449"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-115
+    name: "广州市荔湾区桥中街道社区卫生服务中心"
+    shortName: "桥中街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "桥中街"
+    address: "荔湾区红楼路8号东海岸创意产业园3栋28号1，2，3层"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-116
+    name: "广州市荔湾区东沙街社区卫生服务中心"
+    shortName: "东沙街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "东沙街"
+    address: "东沙大道345号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-117
+    name: "广州市荔湾区西村街社区卫生服务中心"
+    shortName: "西村街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "西村街"
+    address: "荔湾区西湾路153号之一"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-118
+    name: "广州市荔湾区花地街道社区卫生服务中心"
+    shortName: "花地街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "花地街"
+    address: "芳村大道中302号"
+    phone: "020-81891141"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: LW-CHC-119
+    name: "广州市荔湾区站前街道社区卫生服务中心"
+    shortName: "站前街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "站前街"
+    address: "站前路9号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-101
+    name: "广州市天河区五山街华工社区卫生服务中心"
+    shortName: "五山街华工社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: ""
+    address: "广州市天河区五山路381号华南理工大学内"
+    phone: "020-87112367"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-102
+    name: "广州市天河区五山街华农社区卫生服务中心"
+    shortName: "五山街华农社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: ""
+    address: "广州市天河区五山街483号华南农业大学校内"
+    phone: "020-85287943"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-103
+    name: "广州市天河区员村街社区卫生服务中心"
+    shortName: "员村街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "员村街"
+    address: "广州市天河区员村白水塘40号"
+    phone: "18027184718"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-104
+    name: "广州市天河区石牌街华师社区卫生服务中心"
+    shortName: "石牌街华师社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: ""
+    address: "广州市天河区中山大道西55号华南师范大学校内"
+    phone: "020-85261225"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-105
+    name: "广州市天河区石牌街暨大社区卫生服务中心"
+    shortName: "石牌街暨大社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: ""
+    address: "广州市天河区黄埔大道西601号暨南大学校内"
+    phone: "020-85220940"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-106
+    name: "广州市天河区兴华街社区卫生服务中心"
+    shortName: "兴华街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "兴华街"
+    address: "天河区兴华街沙太南路163号富贵楼之一"
+    phone: "020-31239663"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-107
+    name: "广州市天河区元岗街社区卫生服务中心"
+    shortName: "元岗街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "元岗街"
+    address: "广州市天河区元岗路538号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-108
+    name: "广州市天河区黄村街社区卫生服务中心"
+    shortName: "黄村街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "黄村街"
+    address: "广州市天河区黄村大道西华里2号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-109
+    name: "广州市天河区龙洞街社区卫生服务中心"
+    shortName: "龙洞街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "龙洞街"
+    address: "广州市天河区龙洞直街69号"
+    phone: "020-28854045"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-110
+    name: "广州市天河区长兴街社区卫生服务中心"
+    shortName: "长兴街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "长兴街"
+    address: "长兴社区：广州市天河区长兴路乐意居美景街146号"
+    phone: "020-37212621"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-111
+    name: "广州市天河区珠吉街社区卫生服务中心"
+    shortName: "珠吉街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "珠吉街"
+    address: "广州市天河区珠吉街珠村北西环路9、10号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: TH-CHC-112
+    name: "广州市天河区新塘街社区卫生服务中心"
+    shortName: "新塘街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "新塘街"
+    address: "广州市天河区新塘街西约大路3号"
+    phone: "020-82340286"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-101
+    name: "广州市白云区鹤龙街社区卫生服务中心"
+    shortName: "鹤龙街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "鹤龙街"
+    address: "广州市白云区鹤龙一路1066号"
+    phone: "020-36368869"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-102
+    name: "广州市白云区黄石街社区卫生服务中心"
+    shortName: "黄石街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "黄石街"
+    address: "广州市白云区黄石东路黄园一街8号"
+    phone: "020-36302683"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-103
+    name: "广州市白云区均禾街社区卫生服务中心"
+    shortName: "均禾街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "均禾街"
+    address: "广州市白云区新石路140号"
+    phone: "020-36785175"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-104
+    name: "广州市白云区石井街社区卫生服务中心"
+    shortName: "石井街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "石井街"
+    address: "广州市白云区石槎路1577号第三、四、五层"
+    phone: "020-36394383"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-105
+    name: "广州市白云区棠景街第一社区卫生服务中心"
+    shortName: "棠景街第一社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "棠景街"
+    address: "广州市白云区棠景街道三元里大道1089号之一"
+    phone: "020-36164170"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-106
+    name: "广州市白云区白云湖街社区卫生服务中心"
+    shortName: "白云湖街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "白云湖街"
+    address: "广州市白云区夏花一路177号"
+    phone: "020-36006009"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-107
+    name: "广州市白云区同德街社区卫生服务中心"
+    shortName: "同德街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "同德街"
+    address: "广州市白云区同德街同嘉路111号（本部）"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-108
+    name: "广州市白云区嘉禾街社区卫生服务中心"
+    shortName: "嘉禾街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "嘉禾街"
+    address: "广州市白云区嘉禾北街3号（本部）"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-109
+    name: "广州市白云区石门街社区卫生服务中心"
+    shortName: "石门街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "石门街"
+    address: "广州市白云区石门街石沙公路800号"
+    phone: "020-36413487"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-110
+    name: "广州市白云区景泰街社区卫生服务中心"
+    shortName: "景泰街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "景泰街"
+    address: "广州市白云区景泰街西八巷41号，广州市白云区万科峯境峰荟一街A8至A10北侧外围商业街一层及负一层"
+    phone: "020-86358786"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-111
+    name: "广州市白云区龙归街社区卫生服务中心"
+    shortName: "龙归街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "龙归街"
+    address: "广州市白云区龙归街龙瑞街9号1-2层"
+    phone: "020-61163788"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-112
+    name: "广州市白云区新市街社区卫生服务中心"
+    shortName: "新市街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "新市街"
+    address: "广州市白云区新市花园新花一街3号"
+    phone: "020-36772795"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-113
+    name: "广州市白云区永平街社区卫生服务中心"
+    shortName: "永平街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "永平街"
+    address: "广州市白云区元下田十二岭路26号双飞人大厦"
+    phone: "020-66319120"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-114
+    name: "广州市白云区云城街社区卫生服务中心"
+    shortName: "云城街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "云城街"
+    address: "广州市白云区云城街齐富路27号首层、三层"
+    phone: "19928310763"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-115
+    name: "广州市白云区松洲街社区卫生服务中心"
+    shortName: "松洲街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "松洲街"
+    address: "广州市白云区增槎路343-345号、白云区增槎路18号"
+    phone: "020-39853385"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-116
+    name: "广州市白云区京溪街社区卫生服务中心"
+    shortName: "京溪街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "京溪街"
+    address: "广州市白云区恒骏街2号101、201室，12号101室"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-117
+    name: "广州市白云区金沙街社区卫生服务中心"
+    shortName: "金沙街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "金沙街"
+    address: "广州市白云区金沙街横沙大街131号、白云区御洲一街31号101房"
+    phone: "020-86470489"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-118
+    name: "广州市白云区同和街社区卫生服务中心"
+    shortName: "同和街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "同和街"
+    address: "广州市白云区同泰路1668号"
+    phone: "020-37351055"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: BY-CHC-119
+    name: "广州市白云区大源街社区卫生服务中心"
+    shortName: "大源街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "大源街"
+    address: "广州市白云区大源街田心东路21号"
+    phone: "020-86088696"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-101
+    name: "广州市黄埔区红山街社区卫生服务中心"
+    shortName: "红山街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "红山街"
+    address: "广州市黄埔区红山街广新路601号、649号、597号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-102
+    name: "广州市黄埔区鱼珠街社区卫生服务中心"
+    shortName: "鱼珠街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "鱼珠街"
+    address: "广州市黄埔区黄埔区奎文街10号"
+    phone: "13535101348"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-103
+    name: "广州市黄埔区大沙街社区卫生服务中心"
+    shortName: "大沙街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "大沙街"
+    address: "广州市黄埔区大沙街丰乐北路226号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-104
+    name: "广州市黄埔区文冲街社区卫生服务中心"
+    shortName: "文冲街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "文冲街"
+    address: "广州市黄埔区文冲街骏雅北街1号101房、104房、201房"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-105
+    name: "广州市黄埔区穗东街社区卫生服务中心"
+    shortName: "穗东街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "穗东街"
+    address: "广州市黄埔区黄埔东路2166号"
+    phone: "18665715576"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-106
+    name: "广州市黄埔区南岗街社区卫生服务中心"
+    shortName: "南岗街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "南岗街"
+    address: "广州市黄埔区黄埔兆昌路58号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-107
+    name: "广州市黄埔区长洲街社区卫生服务中心"
+    shortName: "长洲街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "长洲街"
+    address: "广州市黄埔区长洲街黄船四街一号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-108
+    name: "广州市黄埔区夏港街社区卫生服务中心"
+    shortName: "夏港街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "夏港街"
+    address: "广州市黄埔区夏港街开发大道777号"
+    phone: "020-66312126"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-109
+    name: "广州市黄埔区萝岗街社区卫生服务中心"
+    shortName: "萝岗街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "萝岗街"
+    address: "广州市黄埔区黄埔区峻福路63号"
+    phone: "19926009892"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-110
+    name: "广州市黄埔区长岭街社区卫生服务中心"
+    shortName: "长岭街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "长岭街"
+    address: "广州市黄埔区佳瑞街11号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-111
+    name: "广州市黄埔区云埔街社区卫生服务中心"
+    shortName: "云埔街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "云埔街"
+    address: "广州市黄埔区榕悦花园榕悦一街2号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-112
+    name: "广州市黄埔区联和街第二社区卫生服务中心"
+    shortName: "联和街第二社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "联和街"
+    address: "广州市黄埔区联和街惠联路62号一楼、悦然大街2号102/202房"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-113
+    name: "广州市黄埔区永和街社区卫生服务中心"
+    shortName: "永和街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "永和街"
+    address: "广州市黄埔区永和街新业路35号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-114
+    name: "广州市黄埔区九佛街社区卫生服务中心"
+    shortName: "九佛街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "九佛街"
+    address: "广州市黄埔区龙湖街九佛中路1306号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HP-CHC-115
+    name: "广州市黄埔区龙湖街社区卫生服务中心"
+    shortName: "龙湖街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "龙湖街"
+    address: "广州市黄埔区龙湖街天琅一街2号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-101
+    name: "广州市花都区新华社区卫生服务中心"
+    shortName: "新华社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "新华街"
+    address: "花都区新华街商贸路1号"
+    phone: "020-36809879"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-102
+    name: "广州市花都区天贵社区卫生服务中心"
+    shortName: "天贵社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "新华街"
+    address: "花都区新华街新华路133号"
+    phone: "020-61853115"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-103
+    name: "广州市花都区新街社区卫生服务中心"
+    shortName: "新街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "新华街"
+    address: "花都区新华街新街西路2号"
+    phone: "020-86865905"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-104
+    name: "广州市花都区清布社区卫生服务中心"
+    shortName: "清布社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "新雅街"
+    address: "花都区新雅街清布村东分三街5号"
+    phone: "020-86857533"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-105
+    name: "广州市花都区新雅街雅瑶社区卫生服务中心"
+    shortName: "新雅街雅瑶社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "新雅街"
+    address: "花都区新雅街雅源中路82号"
+    phone: "020-22963201"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-106
+    name: "广州市花都区建设北社区卫生服务中心"
+    shortName: "建设北社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "花城街"
+    address: "花都区建设北路194号"
+    phone: "020-66220110"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-107
+    name: "广州市花都区花城社区卫生服务中心"
+    shortName: "花城社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "花城街"
+    address: "花都区花城街叶榕街5号之134号"
+    phone: "020-36889156"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-108
+    name: "广州市花都区花城东社区卫生服务中心"
+    shortName: "花城东社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "花城街"
+    address: "广州市花都区花城街道三东村凤凰北路东区自编42号之22-24号商铺"
+    phone: "020-36968861"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-109
+    name: "广州市花都区秀全社区卫生服务中心"
+    shortName: "秀全社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "秀全街"
+    address: "花都区花港大道保利城三街5号202"
+    phone: "020-22980910"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-110
+    name: "广州市花都区狮岭镇宝峰社区卫生服务中心"
+    shortName: "狮岭镇宝峰社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "狮岭镇"
+    address: "花都区狮岭镇阳光路41号"
+    phone: "020-62903118"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: HD-CHC-111
+    name: "广州市花都区狮岭镇合成社区卫生服务中心"
+    shortName: "狮岭镇合成社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "狮岭镇"
+    address: "花都区狮岭镇狮岭大道东28号"
+    phone: "020-22973120"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-101
+    name: "广州市番禺区沙湾街社区卫生服务中心"
+    shortName: "沙湾街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "沙湾街"
+    address: "广州市番禺区沙湾街福景路528号"
+    phone: "020-84885815"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-102
+    name: "广州市番禺区石碁镇社区卫生服务中心"
+    shortName: "石碁镇社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "石碁镇"
+    address: "广州市番禺区石碁镇市莲路官涌村段2号"
+    phone: "020-84550880"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-103
+    name: "广州市番禺区南村镇社区卫生服务中心"
+    shortName: "南村镇社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "南村镇"
+    address: "广州市番禺区南村镇南村东线路130号之一（5月将搬迁至该新址）/广州市番禺区南村镇兴业路西段大坪岗诺德道3号（搬迁后不再使用该地址）"
+    phone: "020-39217883"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-104
+    name: "广州市番禺区化龙镇社区卫生服务中心"
+    shortName: "化龙镇社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "化龙镇"
+    address: "广州市番禺区化龙镇亭南路27号"
+    phone: "020-84757825"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-105
+    name: "广州市番禺区石楼镇社区卫生服务中心"
+    shortName: "石楼镇社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "石楼镇"
+    address: "广州市番禺区石楼镇东门路36号"
+    phone: "020-84860177"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-106
+    name: "广州市番禺区洛浦街社区卫生服务中心"
+    shortName: "洛浦街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "洛浦街"
+    address: "广州市番禺区洛浦街沙溪大道509号"
+    phone: "020-31053660"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-107
+    name: "广州市番禺区沙头街社区卫生服务中心"
+    shortName: "沙头街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "沙头街"
+    address: "广州市番禺区沙头街沙南路41号"
+    phone: "020-84899399"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-108
+    name: "广州市番禺区新造镇社区卫生服务中心"
+    shortName: "新造镇社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "新造镇"
+    address: "广州市番禺区新造镇新广路24号之一"
+    phone: "020-34723533"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-109
+    name: "广州市番禺区东环街社区卫生服务中心"
+    shortName: "东环街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "东环街"
+    address: "广州市番禺区东环街迎星东路247号"
+    phone: "020-34819588"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-110
+    name: "广州市番禺区桥南街社区卫生服务中心"
+    shortName: "桥南街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "桥南街"
+    address: "广州市番禺区桥南街南华路285号205"
+    phone: "020-84784542"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-111
+    name: "广州市番禺区小谷围街社区卫生服务中心"
+    shortName: "小谷围街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "小谷围街"
+    address: "广州市番禺区新造镇谷围新村穗石路2号楼"
+    phone: "020-34723533"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-112
+    name: "广州市番禺区大石街社区卫生服务中心"
+    shortName: "大石街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "大石街"
+    address: "广州市番禺区大石街朝阳东路72号丽水蓝天商业街二楼"
+    phone: "020-84783120"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-113
+    name: "广州市番禺区钟村街社区卫生服务中心"
+    shortName: "钟村街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "钟村街"
+    address: "广州市番禺区钟村街商贸城I型1号铺"
+    phone: "020-84714040"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-114
+    name: "广州市番禺区大龙街社区卫生服务中心"
+    shortName: "大龙街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "大龙街"
+    address: "广州市番禺区大龙街城区大道傍西村段12号"
+    phone: "020-34562691"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: PY-CHC-115
+    name: "广州市番禺区石壁街社区卫生服务中心"
+    shortName: "石壁街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "石壁街"
+    address: "广州市番禺区石壁街石一村银莲一街15号"
+    phone: "020-34772231"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-101
+    name: "广州市南沙区黄阁镇社区卫生服务中心"
+    shortName: "黄阁镇社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "黄阁镇"
+    address: "广州市南沙区黄阁镇麒麟新城三期麟福东街1号"
+    phone: "020-34667339"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-102
+    name: "广州市南沙区万顷沙镇社区卫生服务中心"
+    shortName: "万顷沙镇社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "万顷沙镇"
+    address: "广州市南沙区万顷沙镇新垦大道70号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-103
+    name: "广州市南沙区横沥镇社区卫生服务中心"
+    shortName: "横沥镇社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "横沥镇"
+    address: "广州市南沙区横沥镇冯马三村业兴街9号"
+    phone: "020-39080970"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-104
+    name: "社区卫生服务中心"
+    shortName: "社区社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "珠江街道"
+    address: "沙嘉安花园嘉顺四街1号101、201 （原区一院区）：广州市南沙区珠江街新兴路88号"
+    phone: "020-39056679"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-105
+    name: "广州市南沙区东涌镇东涌社区卫生服务中心"
+    shortName: "东涌镇东涌社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "东涌镇"
+    address: "广州市南沙区东涌镇培贤东路7号"
+    phone: "020-84909639"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-106
+    name: "广州市南沙区东涌镇鱼窝头社区卫生服务中心"
+    shortName: "东涌镇鱼窝头社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "东涌镇"
+    address: "广州市南沙区东涌镇市鱼路10号"
+    phone: "020-84913546"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-107
+    name: "广州市南沙区大岗镇潭洲社区卫生服务中心"
+    shortName: "大岗镇潭洲社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "大岗镇"
+    address: "广州市南沙区大岗镇潭洲博爱大道49号"
+    phone: "020-84936345"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-108
+    name: "广州市南沙区大岗镇灵山社区卫生服务中心"
+    shortName: "大岗镇灵山社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "大岗镇"
+    address: "广州市南沙区大岗镇灵山环城东路4号"
+    phone: "020-84936723"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-109
+    name: "广州市南沙区榄核镇社区卫生服务中心"
+    shortName: "榄核镇社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "榄核镇"
+    address: "西区：广州市南沙区榄核镇校尾路23号；东区：广州市南沙区榄核镇九比村广珠路246号"
+    phone: "020-84921307"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-110
+    name: "广州市南沙区龙穴街道社区卫生服务中心"
+    shortName: "龙穴街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "龙穴街道"
+    address: "广州市南沙区龙穴大道启航路18号"
+    phone: "020-39086564"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: NS-CHC-111
+    name: "广州市南沙区港湾街道社区卫生服务中心"
+    shortName: "港湾街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "港湾街道"
+    address: "广州市南沙区金岭南路301号"
+    phone: "020-36663802"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: CH-CHC-101
+    name: "广州市从化区江埔街社区卫生服务中心"
+    shortName: "江埔街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-CONGHUA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440117"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "江埔街"
+    address: "广州市从化区江埔街河东南路39号"
+    phone: "020－87981936"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: CH-CHC-102
+    name: "广州市从化区城郊街社区卫生服务中心"
+    shortName: "城郊街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-CONGHUA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440117"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "城郊街"
+    address: "广州市从化区城郊街城新路249号"
+    phone: "020-87916686"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: CH-CHC-103
+    name: "广州市从化区城郊街明珠社区卫生服务中心"
+    shortName: "城郊街明珠社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-CONGHUA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440117"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "城郊街"
+    address: "从化区城郊街建设南二巷10号"
+    phone: "020-37511061"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: ZC-CHC-101
+    name: "广州市增城区朱村街社区卫生服务中心"
+    shortName: "朱村街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "朱村街"
+    address: "广州市增城区朱村街朱村大道西14号"
+    phone: "020-82851087"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: ZC-CHC-102
+    name: "广州市增城区增江街社区卫生服务中心"
+    shortName: "增江街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "增江街"
+    address: "广州市增城区增江街经三路1-1号"
+    phone: "020-22613388"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: ZC-CHC-103
+    name: "广州市增城区永宁街社区卫生服务中心"
+    shortName: "永宁街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "永宁街"
+    address: "广州市增城区永宁街永联路2号"
+    phone: "020-82973303"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: ZC-CHC-104
+    name: "广州市增城区宁西街社区卫生服务中心"
+    shortName: "宁西街社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "宁西街"
+    address: "广州市增城区宁西街宁西社区南香街14号"
+    phone: "020-26224332"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  - id: ZC-CHC-105
+    name: "广州市增城永宁街凤凰城社区卫生服务中心"
+    shortName: "卫生服务中心社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: primary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    serviceArea: "永宁街"
+    address: "广州市增城区永宁街碧桂园凤凰城雅曦2号"
+    phone: "020-28981983"
+    phoneStatus: from_2025_04_cdc
+    directoryNote: 2025年广州市基层医疗卫生服务机构信息
+
+  # 广州市各区三级、二级医院参考目录（来源：广州市各区医院一览表，2025-03-31 转载整理）。
+  # 名称/等级/地址为参考信息，需以卫健部门最新登记为准；全部为目录机构。
+
+  - id: BY-HOSP-101
+    name: "广州中医药大学第一附属医院"
+    shortName: "广州中医药大学第一附属医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区三元里机场路16号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: BY-HOSP-102
+    name: "广州军区广州总医院157临床部"
+    shortName: "广州军区广州总医院157临床部"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区京溪街白灰场路15号院"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: BY-HOSP-103
+    name: "广州市白云区人民医院"
+    shortName: "白云区人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区沙河龙岗路64号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: BY-HOSP-104
+    name: "南方医科大学江都医院"
+    shortName: "南方医科大学江都医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区江高镇夏花三路490号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: BY-HOSP-105
+    name: "广东药学院附属新市医院"
+    shortName: "广东药学院附属新市医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区新市街新市新街79号之一、之二"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: BY-HOSP-106
+    name: "广州市第十二人民医院广园分院"
+    shortName: "第十二人民医院广园分院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区广园中路景泰直街35号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: BY-HOSP-107
+    name: "广州市白云区红十字会医院"
+    shortName: "白云区红十字会医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区竹料镇竹料大街109号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: BY-HOSP-108
+    name: "广州市白云区第一人民医院"
+    shortName: "白云区第一人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区机场路1128号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: BY-HOSP-110
+    name: "民航广州医院"
+    shortName: "民航广州医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区机场路290号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: BY-HOSP-111
+    name: "广州市白云区中医医院"
+    shortName: "白云区中医医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-BAIYUN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440111"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市白云区人和镇鹤龙七路2号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HZ-HOSP-101
+    name: "中国人民解放军第四二一医院"
+    shortName: "中国人民解放军第四二一医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市海珠区新港中路468号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HZ-HOSP-102
+    name: "广州医学院第二附属医院"
+    shortName: "广州医学院第二附属医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市海珠区昌岗东路250号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HZ-HOSP-103
+    name: "广东省口腔医院"
+    shortName: "广东省口腔医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市海珠区江南大道南366号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HZ-HOSP-104
+    name: "海珠区第一人民医院"
+    shortName: "海珠区第一人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市海珠区前进路南园新村1号之一"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HZ-HOSP-105
+    name: "海珠区第二人民医院"
+    shortName: "海珠区第二人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市海珠区沙园缘觉路6号第1-14幢"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HZ-HOSP-106
+    name: "石溪中医院"
+    shortName: "石溪中医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市海珠区工业大道南420号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HZ-HOSP-107
+    name: "南方医科大学中西医结合医院"
+    shortName: "南方医科大学中西医结合医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市海珠区赤岗石榴岗路13号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HZ-HOSP-108
+    name: "广州新海医院"
+    shortName: "广州新海医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HAIZHU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440105"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市海珠区新港西路167号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HP-HOSP-101
+    name: "广州医学院第五附属医院"
+    shortName: "广州医学院第五附属医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市黄埔区港湾路621号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HP-HOSP-102
+    name: "广东省第二工人医院医院"
+    shortName: "广东省第二工人医院医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市黄埔区长洲街长江路320号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HP-HOSP-103
+    name: "广东省电力一局医院"
+    shortName: "广东省电力一局医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市黄浦东路3375号大院"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HP-HOSP-104
+    name: "广州亿仁医院"
+    shortName: "广州亿仁医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市黄埔区石化路241号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-101
+    name: "广州市中医医院"
+    shortName: "中医医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市荔湾区珠玑路16号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-102
+    name: "广州市妇婴医院"
+    shortName: "妇婴医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市荔湾区人民中路402号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-103
+    name: "广州医学院荔湾医院"
+    shortName: "广州医学院荔湾医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市荔湾区荔湾路35号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-104
+    name: "广州市荔湾区第二人民医院"
+    shortName: "荔湾区第二人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市荔湾区西湾路48号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-105
+    name: "广州市荔湾区中医医院"
+    shortName: "荔湾区中医医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市荔湾区长寿西路5号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-106
+    name: "广州市荔湾区妇幼保健院"
+    shortName: "荔湾区妇幼保健院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市荔湾区东漖南路238号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-107
+    name: "广州糖尿病医院(荔湾区第三人民医院)"
+    shortName: "广州糖尿病医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市荔湾区鹤洞路124号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-108
+    name: "广州医学院羊城医院(广州医科大学附属口腔医院）"
+    shortName: "广州医学院羊城医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市荔湾区黄沙大道31、39、59号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-109
+    name: "广州钢铁企业集团医院"
+    shortName: "广州钢铁企业集团医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市荔湾区芳村鹤洞路145号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: LW-HOSP-110
+    name: "广州中医药大学第三附属医院（含芳村中医院及中医药大学附属骨伤科医院）"
+    shortName: "广州中医药大学第三附属医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-LIWAN
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440103"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "海珠分院：广州市江南西路青竹大街22号 芳村分院：广州市芳村大道西芳信路131号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: TH-HOSP-101
+    name: "中国人民武装警察部队广东省总队医院"
+    shortName: "中国人民武装警察部队广东省总队医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市天河区燕岭路268号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: TH-HOSP-102
+    name: "广州市妇女儿童医疗中心"
+    shortName: "妇女儿童医疗中心"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "妇婴院区：广州市人民中路402号 儿童院区：广州市人民中路318号 珠江新城院区：广州市金穗路9号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: TH-HOSP-103
+    name: "龙洞人民医院"
+    shortName: "龙洞人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市天河区龙洞村东二横路2号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: TH-HOSP-104
+    name: "中山大学附属第六医院"
+    shortName: "中山大学附属第六医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市天河区员村二横路26号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: TH-HOSP-105
+    name: "广东燕岭医院（南方燕岭医院）"
+    shortName: "广东燕岭医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市天河区粤垦路533号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: TH-HOSP-106
+    name: "暨南大学附属第一医院东圃分院"
+    shortName: "暨南大学附属第一医院东圃分院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: TH-NETWORK
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440106"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市天河区车陂广氮新村"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-101
+    name: "广东省妇幼保健院（含番禺、越秀、海珠院区）"
+    shortName: "广东省妇幼保健院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区广园西路13号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-102
+    name: "中山大学附属第二医院（含南院区）"
+    shortName: "中山大学附属第二医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "本院：广州市越秀区沿江西路107号 南院区：广州市海珠区盈丰路33号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-103
+    name: "广东省人民医院"
+    shortName: "广东省人民医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区中山二路106号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-104
+    name: "广东省中医院（含二沙岛分院、大学城院区、芳村院区（广州慈善医院））"
+    shortName: "广东省中医院）"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "本院：广州市越秀大德路111号 二沙岛分院：广州市越秀区二沙岛大通路261号 大学城分院：广州市番禺区大学城内环西路 芳村分院：广州市荔湾区花地涌岸街36号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-105
+    name: "广东药学院附属第一医院"
+    shortName: "广东药学院附属第一医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区农林下路19号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-106
+    name: "广州市第一人民医院"
+    shortName: "第一人民医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区盘福路1号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-107
+    name: "广州市儿童医院"
+    shortName: "儿童医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区人民中路318号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-108
+    name: "广州医学院第一附属医院（含海印分院）"
+    shortName: "广州医学院第一附属医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "本院：广州市越秀区沿江路151号 海印分院：广州市海珠区康大路1号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-109
+    name: "广州军区广州总医院"
+    shortName: "广州军区广州总医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区流花路111号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-110
+    name: "中国人民解放军第四五八医院"
+    shortName: "中国人民解放军第四五八医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区东风东路801号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-111
+    name: "中山大学附属肿瘤医院（中山大学肿瘤防治中心）"
+    shortName: "中山大学附属肿瘤医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区东风东路651号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-112
+    name: "中山大学中山眼科中心"
+    shortName: "中山大学中山眼科中心"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区先烈南路54号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-113
+    name: "广州市第八人民医院"
+    shortName: "第八人民医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区东风东路627号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-114
+    name: "中山大学附属第一医院东山院区"
+    shortName: "中山大学附属第一医院东山院区"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区中山二路1号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-115
+    name: "广州市越秀区中医医院（越秀区第一人民医院）"
+    shortName: "越秀区中医医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区正南路6号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-116
+    name: "广州市越秀区六榕街社区卫生服务中心（越秀区第二人民医院）"
+    shortName: "越秀区六榕街社区卫生服务中心"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区解放北路679号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-117
+    name: "广州市越秀区诗书街社区卫生服务中心"
+    shortName: "越秀区诗书街社区卫生服务中心"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区海珠中路83号之一"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-118
+    name: "广州市越秀区第二中医医院"
+    shortName: "越秀区第二中医医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区越秀南路124号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-119
+    name: "广州市越秀区妇幼保健院"
+    shortName: "越秀区妇幼保健院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区越华路50号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-120
+    name: "广州市胸科医院"
+    shortName: "胸科医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区横枝岗路62号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-121
+    name: "广州医科大学附属肿瘤医院"
+    shortName: "广州医科大学附属肿瘤医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区麓湖路横枝岗78号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-122
+    name: "广东省第二中医院"
+    shortName: "广东省第二中医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区恒福路60号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-123
+    name: "中山大学附属口腔医院"
+    shortName: "中山大学附属口腔医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区陵园西路56号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-124
+    name: "广东省皮肤病医院"
+    shortName: "广东省皮肤病医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区麓景路2号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-125
+    name: "越秀区儿童医院"
+    shortName: "越秀区儿童医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区大南路130号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: YX-HOSP-126
+    name: "广州文明微创医院"
+    shortName: "广州文明微创医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-YUEXIU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440104"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市越秀区中山二路53号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: ZC-HOSP-101
+    name: "前海人寿广州总医院"
+    shortName: "前海人寿广州总医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市增城区新城大道703号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: ZC-HOSP-102
+    name: "增城区妇幼保健院"
+    shortName: "增城区妇幼保健院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市增城区荔城街健生路1号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: ZC-HOSP-103
+    name: "增城区新塘医院"
+    shortName: "增城区新塘医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市增城区新塘镇水松路10号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: ZC-HOSP-104
+    name: "广东省水电医院"
+    shortName: "广东省水电医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-ZENGCHENG
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440118"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市增城区新塘镇港口大道312号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: PY-HOSP-101
+    name: "广州市番禺区何贤纪念医院"
+    shortName: "番禺区何贤纪念医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市番禺区清河东路2号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: PY-HOSP-102
+    name: "广州市番禺区第二人民医院"
+    shortName: "番禺区第二人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市番禺区大岗镇兴业路7号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: PY-HOSP-103
+    name: "中国人民武装警察部队广东总队医院番禺分院"
+    shortName: "中国人民武装警察部队广东总队医院番禺分院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市番禺区大石街105国道东联坊498号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: PY-HOSP-104
+    name: "广州医科大学附属第四医院"
+    shortName: "广州医科大学附属第四医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市番禺区亚运城亚运南路63号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: PY-HOSP-106
+    name: "广州中医药大学祈福医院"
+    shortName: "广州中医药大学祈福医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-PANYU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440113"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市番禺区市广路8号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HP-HOSP-105
+    name: "广州市萝岗区中医医院"
+    shortName: "萝岗区中医医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市萝岗区萝岗公路街212号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HP-HOSP-106
+    name: "广州开发区医院"
+    shortName: "广州开发区医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HUANGPU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440112"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州经济技术开发区友谊路"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: NS-HOSP-101
+    name: "广州市南沙区第一人民医院(广州市南沙区万顷沙人民医院)"
+    shortName: "南沙区第一人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市南沙区万顷沙镇新兴路88号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: NS-HOSP-102
+    name: "中山大学附属第六医院南沙分院"
+    shortName: "中山大学附属第六医院南沙分院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-NANSHA
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440115"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市南沙区南沙街珠电路15号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HD-HOSP-101
+    name: "广州市中西医结合医院"
+    shortName: "中西医结合医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: tertiary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "广州市花都区新华街新都大道67号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+  - id: HD-HOSP-102
+    name: "胡忠医院（含儿童院区及产科院区）"
+    shortName: "胡忠医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: secondary
+    adminParentId: GZ-DISTRICT-HUADU
+    businessParentId: null
+    parentStatus: confirmed
+    regionCode: "440114"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: "总院：广州市花都区新华街建设路51号 儿童院区：广州市花都区新华街松园路7号 产科院区：广州市花都区新华街工业大道17号"
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 广州市各区医院一览表参考信息，待官方复核
+
+
+  # 珠海市各级医疗机构参考目录（directory-only，待官方复核）
+  - id: ZH-CITY-HEALTH
+    name: "珠海市卫生健康局"
+    shortName: "珠海市卫健"
+    type: health_authority
+    adminLevel: city_health
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: null
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440400"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XIANGZHOU-HEALTH
+    name: "珠海市香洲区卫生健康局"
+    shortName: "香洲区卫健"
+    type: health_authority
+    adminLevel: district_health
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-JINWAN-HEALTH
+    name: "珠海市金湾区卫生健康局"
+    shortName: "金湾区卫健"
+    type: health_authority
+    adminLevel: district_health
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-DOUMEN-HEALTH
+    name: "珠海市斗门区卫生健康局"
+    shortName: "斗门区卫健"
+    type: health_authority
+    adminLevel: district_health
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-GX-HEALTH
+    name: "珠海高新技术产业开发区社会事业局"
+    shortName: "高新区社会事业局"
+    type: health_authority
+    adminLevel: district_health
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-PEOPLES
+    name: "珠海市人民医院"
+    shortName: "珠海市人民医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-SYSU5
+    name: "中山大学附属第五医院"
+    shortName: "中大五院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-GDTCM
+    name: "广东省中医院珠海医院"
+    shortName: "省中医院珠海医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-MCH
+    name: "珠海市妇幼保健院"
+    shortName: "珠海妇幼"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-3RD
+    name: "珠海市第三人民医院（珠海市慢性病防治中心）"
+    shortName: "珠海三院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-ZMU5
+    name: "遵义医科大学第五附属（珠海）医院"
+    shortName: "遵医五院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-INTEGRATED
+    name: "珠海市中西医结合医院（珠海市第二人民医院）"
+    shortName: "珠海中西医结合医院"
+    type: hospital
+    adminLevel: tertiary
+    serviceLevel: tertiary
+    businessLevel: null
+    adminParentId: ZH-CITY-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-PEOPLE
+    name: "珠海市香洲区人民医院"
+    shortName: "香洲区人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-2ND
+    name: "珠海市香洲区第二人民医院"
+    shortName: "香洲区第二人民医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-JW-CENTER
+    name: "广东省人民医院珠海医院（珠海市金湾中心医院）"
+    shortName: "金湾中心医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: null
+    adminParentId: ZH-JINWAN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-DM-TCM
+    name: "珠海市斗门区侨立中医院"
+    shortName: "斗门侨立中医院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: null
+    adminParentId: ZH-DOUMEN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-DM-MCH
+    name: "珠海市斗门区妇幼保健院"
+    shortName: "斗门区妇幼保健院"
+    type: hospital
+    adminLevel: secondary
+    serviceLevel: secondary
+    businessLevel: null
+    adminParentId: ZH-DOUMEN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-GONGBEI
+    name: "珠海市香洲区拱北社区卫生服务中心"
+    shortName: "拱北社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-JIDA
+    name: "珠海市香洲区吉大社区卫生服务中心"
+    shortName: "吉大社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-SHISHAN
+    name: "珠海市香洲区狮山社区卫生服务中心"
+    shortName: "狮山社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-CUIXIANG
+    name: "珠海市香洲区翠香社区卫生服务中心"
+    shortName: "翠香社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-MEIHUA
+    name: "珠海市香洲区梅华社区卫生服务中心"
+    shortName: "梅华社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-QIANSHAN
+    name: "珠海市香洲区前山社区卫生服务中心"
+    shortName: "前山社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-WANZAI
+    name: "珠海市香洲区湾仔社区卫生服务中心"
+    shortName: "湾仔社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-NANPING
+    name: "珠海市香洲区南屏社区卫生服务中心"
+    shortName: "南屏社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-XIANGWAN
+    name: "珠海市香洲区香湾社区卫生服务中心"
+    shortName: "香湾社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-XZ-FENGSHAN
+    name: "珠海市香洲区凤山社区卫生服务中心"
+    shortName: "凤山社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-XIANGZHOU-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-JW-SANZAO
+    name: "珠海市金湾区三灶镇卫生院"
+    shortName: "三灶镇卫生院"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-JINWAN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-JW-HONGQI
+    name: "珠海市金湾区红旗镇卫生院"
+    shortName: "红旗镇卫生院"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-JINWAN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-JW-NANSHUI
+    name: "珠海市金湾区南水镇卫生院"
+    shortName: "南水镇卫生院"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-JINWAN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-JW-PINGSHA
+    name: "珠海市金湾区平沙社区卫生服务中心"
+    shortName: "平沙社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-JINWAN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-DM-JINGAN
+    name: "珠海市斗门区井岸镇卫生院"
+    shortName: "井岸镇卫生院"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-DOUMEN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-DM-BAIJIAO
+    name: "珠海市斗门区白蕉镇卫生院"
+    shortName: "白蕉镇卫生院"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-DOUMEN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-DM-DOUMEN
+    name: "珠海市斗门区斗门镇中心卫生院"
+    shortName: "斗门镇中心卫生院"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-DOUMEN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-DM-QIANWU
+    name: "珠海市斗门区乾务镇卫生院"
+    shortName: "乾务镇卫生院"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-DOUMEN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-DM-LIANZHOU
+    name: "珠海市斗门区莲洲镇卫生院"
+    shortName: "莲洲镇卫生院"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-DOUMEN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-DM-BAITENG
+    name: "珠海市斗门区白藤街道办事处社区卫生服务中心"
+    shortName: "白藤社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-DOUMEN-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-GX-TANGJIAWAN
+    name: "珠海高新技术产业开发区唐家湾镇卫生院"
+    shortName: "唐家湾镇卫生院"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-GX-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+  - id: ZH-GX-JINDING
+    name: "珠海高新技术产业开发区金鼎社区卫生服务中心"
+    shortName: "金鼎社区"
+    type: primary_care
+    adminLevel: primary
+    serviceLevel: primary
+    businessLevel: null
+    adminParentId: ZH-GX-HEALTH
+    businessParentId: null
+    parentStatus: configured_reference
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市各级医疗机构参考目录，待官方复核
+
+
+  # 珠海市社区卫生服务中心下属卫生服务站参考目录（directory-only，待官方复核）
+  - id: ZH-XZ-GONGBEI-GANGCHANG
+    name: "珠海市香洲区拱北街道港昌社区卫生服务站"
+    shortName: "港昌站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-GONGBEI
+    businessParentId: ZH-XZ-GONGBEI
+    parentStatus: configured_reference
+    serviceArea: 拱北街道港昌社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-JIDA-JILIAN
+    name: "珠海市香洲区吉大街道吉莲社区卫生服务站"
+    shortName: "吉莲站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-JIDA
+    businessParentId: ZH-XZ-JIDA
+    parentStatus: configured_reference
+    serviceArea: 吉大街道吉莲社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-SHISHAN-HONGQI
+    name: "珠海市香洲区狮山街道红旗社区卫生服务站"
+    shortName: "狮山红旗站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-SHISHAN
+    businessParentId: ZH-XZ-SHISHAN
+    parentStatus: configured_reference
+    serviceArea: 狮山街道红旗社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-CUIXIANG-KANGNING
+    name: "珠海市香洲区翠香街道康宁社区卫生服务站"
+    shortName: "康宁站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-CUIXIANG
+    businessParentId: ZH-XZ-CUIXIANG
+    parentStatus: configured_reference
+    serviceArea: 翠香街道康宁社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-CUIXIANG-XINCUN
+    name: "珠海市香洲区翠香街道新村社区卫生服务站"
+    shortName: "新村站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-CUIXIANG
+    businessParentId: ZH-XZ-CUIXIANG
+    parentStatus: configured_reference
+    serviceArea: 翠香街道新村社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-CUIXIANG-SHANCHANG
+    name: "珠海市香洲区翠香街道山场社区卫生服务站"
+    shortName: "山场站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-CUIXIANG
+    businessParentId: ZH-XZ-CUIXIANG
+    parentStatus: configured_reference
+    serviceArea: 翠香街道山场社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-CUIXIANG-FUNING
+    name: "珠海市香洲区翠香街道福宁社区卫生服务站"
+    shortName: "福宁站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-CUIXIANG
+    businessParentId: ZH-XZ-CUIXIANG
+    parentStatus: configured_reference
+    serviceArea: 翠香街道福宁社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-MEIHUA-HONGYUN
+    name: "珠海市香洲区梅华街道鸿运社区卫生服务站"
+    shortName: "鸿运站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-MEIHUA
+    businessParentId: ZH-XZ-MEIHUA
+    parentStatus: configured_reference
+    serviceArea: 梅华街道鸿运社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-QIANSHAN-BAISHI
+    name: "珠海市香洲区前山街道白石社区卫生服务站"
+    shortName: "白石站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-QIANSHAN
+    businessParentId: ZH-XZ-QIANSHAN
+    parentStatus: configured_reference
+    serviceArea: 前山街道白石社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-NANPING-DONGQIAO
+    name: "珠海市香洲区南屏镇东桥社区卫生服务站"
+    shortName: "东桥站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-NANPING
+    businessParentId: ZH-XZ-NANPING
+    parentStatus: configured_reference
+    serviceArea: 南屏镇东桥社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-XZ-FENGSHAN-XINXI
+    name: "珠海市香洲区凤山街道新溪社区卫生服务站"
+    shortName: "新溪站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-XZ-FENGSHAN
+    businessParentId: ZH-XZ-FENGSHAN
+    parentStatus: configured_reference
+    serviceArea: 凤山街道新溪社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-SANZAO-XICHENG
+    name: "珠海市金湾区三灶镇西城社区卫生服务站"
+    shortName: "西城站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-SANZAO
+    businessParentId: ZH-JW-SANZAO
+    parentStatus: configured_reference
+    serviceArea: 三灶镇西城社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-SANZAO-WEIMINLU
+    name: "珠海市金湾区三灶镇伟民路社区卫生服务站"
+    shortName: "伟民路站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-SANZAO
+    businessParentId: ZH-JW-SANZAO
+    parentStatus: configured_reference
+    serviceArea: 三灶镇伟民路社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-SANZAO-JINHAIAN
+    name: "珠海市金湾区三灶镇金海岸社区卫生服务站"
+    shortName: "金海岸站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-SANZAO
+    businessParentId: ZH-JW-SANZAO
+    parentStatus: configured_reference
+    serviceArea: 三灶镇金海岸社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-SANZAO-SHEQU
+    name: "珠海市金湾区三灶镇三灶社区居民委员会社区卫生服务站"
+    shortName: "三灶社区站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-SANZAO
+    businessParentId: ZH-JW-SANZAO
+    parentStatus: configured_reference
+    serviceArea: 三灶镇三灶社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-SANZAO-KEJIGONGYEYUAN
+    name: "珠海市金湾区三灶镇科技工业园社区卫生服务站"
+    shortName: "科技工业园站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-SANZAO
+    businessParentId: ZH-JW-SANZAO
+    parentStatus: configured_reference
+    serviceArea: 三灶镇科技工业园
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-HONGQI-ZILIN
+    name: "珠海市金湾区红旗镇紫林社区卫生服务站"
+    shortName: "紫林站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-HONGQI
+    businessParentId: ZH-JW-HONGQI
+    parentStatus: configured_reference
+    serviceArea: 红旗镇紫林社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-HONGQI-JINSHAN
+    name: "珠海市金湾区红旗镇金山社区卫生服务站"
+    shortName: "金山站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-HONGQI
+    businessParentId: ZH-JW-HONGQI
+    parentStatus: configured_reference
+    serviceArea: 红旗镇金山社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-HONGQI-GUANGAN
+    name: "珠海市金湾区红旗镇广安居社区卫生服务站"
+    shortName: "广安居站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-HONGQI
+    businessParentId: ZH-JW-HONGQI
+    parentStatus: configured_reference
+    serviceArea: 红旗镇广安居社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-HONGQI-XIAOLINJU
+    name: "珠海市金湾区红旗镇小林居社区卫生服务站"
+    shortName: "小林居站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-HONGQI
+    businessParentId: ZH-JW-HONGQI
+    parentStatus: configured_reference
+    serviceArea: 红旗镇小林社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-HONGQI-HONGHUI
+    name: "珠海市金湾区红旗镇广安社区虹晖卫生服务站"
+    shortName: "虹晖站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-HONGQI
+    businessParentId: ZH-JW-HONGQI
+    parentStatus: configured_reference
+    serviceArea: 红旗镇广安社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-NANSHUI-JINZHOU
+    name: "珠海市金湾区南水镇金洲社区卫生服务站"
+    shortName: "金洲站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-NANSHUI
+    businessParentId: ZH-JW-NANSHUI
+    parentStatus: configured_reference
+    serviceArea: 南水镇金洲社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-NANSHUI-FEISHA
+    name: "珠海市金湾区南水镇飞沙村卫生站"
+    shortName: "飞沙村站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-NANSHUI
+    businessParentId: ZH-JW-NANSHUI
+    parentStatus: configured_reference
+    serviceArea: 南水镇飞沙村
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-JW-PINGSHA-LIANWAN
+    name: "珠海市金湾区平沙镇连湾社区卫生服务站"
+    shortName: "连湾站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-JW-PINGSHA
+    businessParentId: ZH-JW-PINGSHA
+    parentStatus: configured_reference
+    serviceArea: 平沙镇连湾社区
+    regionCode: "440404"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-DM-JINGAN-NANWAN
+    name: "珠海市斗门区井岸镇南湾社区卫生服务站"
+    shortName: "南湾站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-DM-JINGAN
+    businessParentId: ZH-DM-JINGAN
+    parentStatus: configured_reference
+    serviceArea: 井岸镇南湾社区
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-DM-JINGAN-TONGJIAN
+    name: "珠海市斗门区井岸镇统建社区卫生站"
+    shortName: "统建站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-DM-JINGAN
+    businessParentId: ZH-DM-JINGAN
+    parentStatus: configured_reference
+    serviceArea: 井岸镇统建社区
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-DM-BAIJIAO-KAIFAQU
+    name: "珠海市斗门区白蕉镇开发区社区卫生站"
+    shortName: "开发区站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-DM-BAIJIAO
+    businessParentId: ZH-DM-BAIJIAO
+    parentStatus: configured_reference
+    serviceArea: 白蕉镇开发区
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-DM-DOUMEN-DACHIKAN
+    name: "珠海市斗门区斗门镇大赤坎村卫生站"
+    shortName: "大赤坎村站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-DM-DOUMEN
+    businessParentId: ZH-DM-DOUMEN
+    parentStatus: configured_reference
+    serviceArea: 斗门镇大赤坎村
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-DM-DOUMEN-NANMEN
+    name: "珠海市斗门区斗门镇南门村卫生站"
+    shortName: "南门村站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-DM-DOUMEN
+    businessParentId: ZH-DM-DOUMEN
+    parentStatus: configured_reference
+    serviceArea: 斗门镇南门村
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-DM-BAITENG-BAITENG
+    name: "珠海市斗门区白藤街道白藤社区卫生服务站"
+    shortName: "白藤站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-DM-BAITENG
+    businessParentId: ZH-DM-BAITENG
+    parentStatus: configured_reference
+    serviceArea: 白藤街道白藤社区
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-DM-BAITENG-BAITENGHU
+    name: "珠海市斗门区白藤街道白藤湖社区卫生服务站"
+    shortName: "白藤湖站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-DM-BAITENG
+    businessParentId: ZH-DM-BAITENG
+    parentStatus: configured_reference
+    serviceArea: 白藤街道白藤湖社区
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-DM-BAITENG-TUANJIE
+    name: "珠海市斗门区白藤街道办团结社区卫生服务站"
+    shortName: "团结站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-DM-BAITENG
+    businessParentId: ZH-DM-BAITENG
+    parentStatus: configured_reference
+    serviceArea: 白藤街道团结社区
+    regionCode: "440403"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 团结社区卫生服务站2025-05-14至2026-05-13停业，待复核
+
+  - id: ZH-GX-TANGJIAWAN-NINGTANG
+    name: "珠海高新技术产业开发区唐家湾镇宁堂卫生站"
+    shortName: "宁堂站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-GX-TANGJIAWAN
+    businessParentId: ZH-GX-TANGJIAWAN
+    parentStatus: configured_reference
+    serviceArea: 唐家湾镇宁堂社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-GX-TANGJIAWAN-SHANGZHA
+    name: "珠海高新技术产业开发区唐家湾镇上栅卫生站"
+    shortName: "上栅站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-GX-TANGJIAWAN
+    businessParentId: ZH-GX-TANGJIAWAN
+    parentStatus: configured_reference
+    serviceArea: 唐家湾镇上栅社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-GX-TANGJIAWAN-XIAZHA
+    name: "珠海高新技术产业开发区唐家湾镇下栅社区卫生服务站"
+    shortName: "下栅站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-GX-TANGJIAWAN
+    businessParentId: ZH-GX-TANGJIAWAN
+    parentStatus: configured_reference
+    serviceArea: 唐家湾镇下栅社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-GX-TANGJIAWAN-YONGFENG
+    name: "珠海高新技术产业开发区唐家湾镇永丰社区卫生服务站"
+    shortName: "永丰站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-GX-TANGJIAWAN
+    businessParentId: ZH-GX-TANGJIAWAN
+    parentStatus: configured_reference
+    serviceArea: 唐家湾镇永丰社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+  - id: ZH-GX-TANGJIAWAN-HUITONG
+    name: "珠海高新技术产业开发区唐家湾镇会同社区卫生服务站"
+    shortName: "会同站"
+    type: site
+    adminLevel: null
+    serviceLevel: null
+    businessLevel: null
+    adminParentId: ZH-GX-TANGJIAWAN
+    businessParentId: ZH-GX-TANGJIAWAN
+    parentStatus: configured_reference
+    serviceArea: 唐家湾镇会同社区
+    regionCode: "440402"
+    status: active
+    isPlaceholder: false
+    directoryOnly: true
+    address: null
+    phone: null
+    phoneStatus: needs_verification
+    directoryNote: 珠海市社区卫生服务站参考目录，待官方复核
+
+careTeams:
+  - id: TH-TEAM-01
+    name: 沙河社区慢病团队
+    orgId: TH-CHC-01
+    leadProviderRole: gp
+    roles:
+      - gp
+      - health_manager
+      - pharmacist
+
+openIssues:
+  - code: business-parent-mapping
+    question: "13 家社区分别由哪家二级医院/总医院做业务管理？"
+    owner: 集团/区卫健局
+    status: resolved_reasoned_default
+    decision: "采用集团总医院（TH-JNUH）直管社区的 hub-and-spoke 业务模型；二级医院作为专科协同/转诊节点，不强行分配社区。"
+    basis: "官方公告明确暨大附一为总医院/牵头单位、1/3 号源下沉社区；未发现社区固定归属某一家二级医院的公开依据。"
+    confirmation: "集团如明确分区管理，可调整 businessParentId；不影响核心代码。"
+  - code: station-address-phone
+    question: "4 家服务站的地址/电话/所属中心。"
+    owner: 区卫健局/相关中心
+    status: partially_resolved_reasoned_default
+    decision: "直街→TH-CHC-05、棠东→TH-CHC-08、杨箕东→TH-CHC-11；康城→黄村街中心（集团外，待确认）。地址/电话未公开，使用所属中心电话作为兜底。"
+    basis: "站名与所属街道/中心命名一致；官方公告仅列名称，未给地址/电话。"
+    confirmation: "现场/区卫健局确认前，不对外展示为精确地址；只显示服务区域与兜底电话。"
+  - code: pilot-selection
+    question: "首期试点哪 2-3 家社区？患者来源与入组方式？"
+    owner: 集团/试点中心
+    status: recommended_pending_approval
+    decision: "建议石牌（TH-CHC-04）、天河南（TH-CHC-05）、林和（TH-CHC-06）；100 名患者、3 个月。"
+    basis: "中心城区、靠近总医院、便于转诊/协同；属于运营推理，不是官方指定。"
+    confirmation: "集团/区卫健局批准后执行。"
+  - code: clinical-signoff
+    question: "14 条红线、目标、文案的临床委员会签批。"
+    owner: 临床负责人/医务部
+    status: blocking_for_real_patients
+    decision: "规则仅用于模拟/测试；真实患者上线前必须由临床/药学/护理/法务签批。"
+    basis: "医疗质量安全、医师法、互联网诊疗监管边界；不能以推理替代临床签批。"
+    confirmation: "签批记录进入合规登记册。"
+  - code: mlps
+    question: "等保定级/备案/测评。"
+    owner: 信息安全
+    status: target_level_3_pending_grading
+    decision: "按三级等保目标设计；正式定级以公安/卫健备案为准。"
+    basis: "敏感健康数据、多机构、区域平台；首版虽不做互联网诊疗，仍按高敏感数据保护。"
+    confirmation: "完成定级备案/测评后更新 compliance.mlpsLevel。"
+  - code: data-controller
+    question: "谁是数据控制者/处理者？"
+    owner: 法务/DPO/集团
+    status: reasoned_default_pending_contract
+    decision: "各实际提供诊疗/健康管理服务的医疗机构为控制者；集团如统一管理，签联合控制者/共享协议；平台方为受托处理者。"
+    basis: "PIPL/数据安全法按实际处理目的和服务关系确定控制者，不把集团当然视为单一法人。"
+    confirmation: "数据处理协议/联合控制者协议签署后生效。"
+
+sourceRefs:
+  - "http://www.thnet.gov.cn/thdt/mtjj/content/post_10043074.html"
+  - "http://www.thnet.gov.cn/thdt/mtjj/content/post_10207091.html"
+  - "http://www.thnet.gov.cn/gzjg/qzf/qwsjkj/tzgg/content/post_11017619.html"
+
+

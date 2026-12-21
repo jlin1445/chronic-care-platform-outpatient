@@ -1,0 +1,6 @@
+CREATE TABLE "worker_heartbeats" (
+  "workerId" VARCHAR(120) NOT NULL,
+  "lastSeenAt" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "startedAt" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "worker_heartbeats_pkey" PRIMARY KEY ("workerId")
+);

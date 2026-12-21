@@ -1,0 +1,3 @@
+ALTER TABLE "family_care_tasks"
+  ADD COLUMN IF NOT EXISTS "sourceType" VARCHAR(20),
+  ADD COLUMN IF NOT EXISTS "sourceId" UUID;

@@ -1,0 +1,11 @@
+{
+  "platform": "android",
+  "applicationId": "com.chroniccare.patient",
+  "versionName": "4.1.7",
+  "versionCode": 9,
+  "apkUrl": "https://care.jlin10254.ccwu.cc/downloads/patient/shunxin-patient-4.1.7.apk?v=9",
+  "size": 3770497,
+  "sha256": "DE74FC9277CA0C0283E52A52F268F0D323EF346D7166B9443639C3DED0CE74EF",
+  "notes": "应用内检查更新、患者教育反馈、健康知识",
+  "releasedAt": "2026-11-18T13:10:06+08:00"
+}

@@ -1,0 +1,8 @@
+ALTER TABLE "referrals"
+ADD COLUMN "direction" VARCHAR(10),
+ADD COLUMN "fromOrgLevel" VARCHAR(30),
+ADD COLUMN "toOrgLevel" VARCHAR(30),
+ADD COLUMN "networkId" VARCHAR(50),
+ADD COLUMN "inNetwork" BOOLEAN DEFAULT true,
+ADD COLUMN "episodeId" VARCHAR(64),
+ADD COLUMN "parentReferralId" VARCHAR(64);

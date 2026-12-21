@@ -1,0 +1,273 @@
+schemaVersion: "1.0"
+kind: PlatformDefaults
+metadata:
+  name: platform-defaults
+  version: "0.1.0"
+  status: draft
+  description: "通用默认值。不得包含任何城市、医疗集团、医院或社区名称。"
+
+locale: zh-CN
+timezone: Asia/Shanghai
+currency: CNY
+
+region:
+  country: CN
+  defaultRegionCode: null
+  requireTenantRegion: true
+
+hierarchy:
+  admin:
+    description: "行政/监管树。层级深度、节点标签可按 tenant 覆盖。"
+    allowCrossLevelSupervision: true
+    requireRoot: true
+    levels:
+      - code: city_health
+        order: 1
+        label: 市级卫生健康行政部门
+        nodeType: health_authority
+        canHaveBusinessChildren: false
+      - code: district_health
+        order: 2
+        label: 区/县级卫生健康行政部门
+        nodeType: health_authority
+        canHaveBusinessChildren: false
+      - code: tertiary
+        order: 3
+        label: 三级医疗机构
+        nodeType: hospital
+        canHaveBusinessChildren: true
+      - code: secondary
+        order: 4
+        label: 二级医疗机构
+        nodeType: hospital
+        canHaveBusinessChildren: true
+      - code: primary
+        order: 5
+        label: 一级医疗机构/基层机构
+        nodeType: primary_care
+        canHaveBusinessChildren: false
+  business:
+    description: "业务/转诊树。卫健部门不参与。"
+    requireRoot: true
+    levels:
+      - code: tertiary
+        order: 1
+        label: 三级医疗机构
+        nodeType: hospital
+        canHaveBusinessChildren: true
+      - code: secondary
+        order: 2
+        label: 二级医疗机构
+        nodeType: hospital
+        canHaveBusinessChildren: true
+      - code: primary
+        order: 3
+        label: 一级医疗机构/基层机构
+        nodeType: primary_care
+        canHaveBusinessChildren: false
+
+roles:
+  default:
+    - code: patient
+      label: 患者
+      scope: self
+    - code: caregiver
+      label: 家属/照护者
+      scope: delegated
+    - code: health_manager
+      label: 健康管理师/慢病护士
+      scope: org
+    - code: gp
+      label: 全科医师
+      scope: org
+    - code: specialist
+      label: 专科医师
+      scope: org
+    - code: pharmacist
+      label: 临床药师
+      scope: org
+    - code: rehab
+      label: 康复治疗师
+      scope: org
+    - code: dietitian
+      label: 营养师
+      scope: org
+    - code: psych
+      label: 心理治疗师/精神科医师
+      scope: org
+    - code: social_worker
+      label: 社工/照护协调
+      scope: org
+    - code: org_admin
+      label: 机构管理员
+      scope: org
+    - code: region_admin
+      label: 卫生行政管理员（按 tenant 配置市/区）
+      scope: tenant
+    - code: sys_admin
+      label: 系统管理员
+      scope: platform
+    - code: auditor
+      label: 审计员
+      scope: platform
+    - code: dpo
+      label: 数据保护官
+      scope: platform
+    - code: regulator
+      label: 卫生监管（只读）
+      scope: tenant
+
+diseases:
+  modules:
+    - code: hypertension
+      label: 高血压
+      defaultEnabled: true
+      phase: MVP
+    - code: type_2_diabetes
+      label: 2型糖尿病
+      defaultEnabled: true
+      phase: MVP
+    - code: dyslipidemia
+      label: 血脂异常
+      defaultEnabled: true
+      phase: MVP
+    - code: ckd
+      label: 慢性肾脏病
+      defaultEnabled: false
+      phase: P6
+    - code: copd
+      label: 慢性阻塞性肺疾病
+      defaultEnabled: false
+      phase: P6
+    - code: coronary_heart_disease
+      label: 冠心病
+      defaultEnabled: false
+      phase: P6
+    - code: stroke
+      label: 脑卒中
+      defaultEnabled: false
+      phase: P6
+    - code: heart_failure
+      label: 心力衰竭
+      defaultEnabled: false
+      phase: later
+    - code: obesity
+      label: 肥胖症
+      defaultEnabled: false
+      phase: later
+    - code: gout
+      label: 高尿酸/痛风
+      defaultEnabled: false
+      phase: later
+    - code: osteoporosis
+      label: 骨质疏松
+      defaultEnabled: false
+      phase: later
+
+channels:
+  patient:
+    supported:
+      - wechat_mini_program
+      - h5
+      - native_app
+    default: wechat_mini_program
+    notes: "设备直连、CGM、离线、强提醒不足时再补原生 App。"
+  clinician:
+    supported:
+      - native_app
+      - wecom
+    default: native_app
+    notes: "企业微信仅作协同补充，S0 必须走原生推送+短信/电话升级。"
+  admin:
+    supported:
+      - web
+    default: web
+
+escalation:
+  s0:
+    ackSlaMinutes: 5
+    steps:
+      - delayMinutes: 0
+        channel: native_push
+        target: on_call_gp
+        label: "值班医生推送"
+      - delayMinutes: 2
+        channel: sms
+        target: on_call_gp
+        label: "短信升级"
+      - delayMinutes: 5
+        channel: phone
+        target: on_call_manager
+        label: "电话升级值班负责人"
+    adapterStatus: "policy_only"
+
+features:
+  onlinePrescription: false
+  aiDiagnosis: false
+  aiPrescription: false
+  aiLlm: false
+  payment: false
+  insuranceSettlement: false
+  deviceIntegration: false
+  multiTenant: true
+  offlinePatientClient: true
+  patientDataExport: true
+  breakGlass: true
+
+data:
+  timezone: Asia/Shanghai
+  dateFormat: ISO8601
+  unitSystem: UCUM
+  identifierPolicy: "internal UUID; external display uses masked/short IDs"
+  retention:
+    outpatientRecordYears: 15
+    inpatientRecordYears: 30
+    internetDiagnosisProcessYears: 3
+    networkLogMonths: 6
+    auditLogYears: 15
+    deviceRawDataYears: 5
+    consentYearsAfterService: 5
+  analytics:
+    minCellSize: 10
+    defaultDeidentified: true
+    crossTenantAggregation: "requires regulator approval + de-identification"
+
+security:
+  mfaRequiredRoles:
+    - gp
+    - specialist
+    - pharmacist
+    - health_manager
+    - org_admin
+    - region_admin
+    - sys_admin
+    - auditor
+    - dpo
+  sessionIdleMinutes:
+    patient: 30
+    clinician: 30
+    admin: 15
+  auditAppendOnly: true
+  encryptionAtRest: "AES-256-GCM"
+  encryptionInTransit: "TLS 1.2+ (prefer 1.3)"
+  dataResidency: CN
+
+compliance:
+  onlineDiagnosis: false
+  onlinePrescription: false
+  medicalDeviceClaim: false
+  mlpsLevel: null
+  crossBorderTransfer: false
+  requireClinicalSignoffForRedFlags: true
+  requirePipia: true
+  requireConsentPerPurpose: true
+
+defaults:
+  patientStatus: pending_consent
+  alertSla:
+    S0: "5m"
+    S1: "4h"
+    S2: "72h"
+    S3: "7d"
+  dedupWindowHours: 24
+  unknownPolicy: do_not_fire

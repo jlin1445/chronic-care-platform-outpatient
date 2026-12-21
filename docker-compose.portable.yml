@@ -1,0 +1,85 @@
+name: chronic-care-portable
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chronic
+      POSTGRES_USER: chronic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - chronic_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chronic -d chronic"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/portable/api.portable.Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      PROJECT_ROOT: /app
+      PERSISTENCE: prisma
+      DATABASE_URL: postgresql://chronic:${POSTGRES_PASSWORD}@db:5432/chronic?schema=public
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-}
+      ADMIN_SETUP_TOKEN: ${ADMIN_SETUP_TOKEN:-}
+      DEV_OTP: ${DEV_OTP:-123456}
+      OTP_MODE: ${OTP_MODE:-dev}
+      S0_WORKER_ENABLED: "true"
+      S0_WORKER_INTERVAL_MS: "30000"
+      S0_NOTIFICATION_MODE: ${S0_NOTIFICATION_MODE:-console}
+      S0_WEBHOOK_URL: ${S0_WEBHOOK_URL:-}
+    command:
+      - sh
+      - -c
+      - |
+        cd /app/apps/api
+        npx prisma migrate deploy
+        exec node dist/main.js
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/portable/web.portable.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+      - "8082:8082"
+      - "8083:8083"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+
+volumes:
+  chronic_pgdata:

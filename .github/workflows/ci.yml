@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: API build and tests
+        run: |
+          npm ci --prefix apps/api
+          npm run build --prefix apps/api
+          npm test --prefix apps/api
+      - name: Patient app build and tests
+        run: |
+          npm ci --prefix apps/patient-app
+          npm run build --prefix apps/patient-app
+          npm test --prefix apps/patient-app
+      - name: Check patient static learning microsite
+        run: |
+          test -f apps/patient-app/dist/diabetes-science/index.html
+          test -f apps/patient-app/dist/diabetes-science/app.js
+          test -f apps/patient-app/dist/diabetes-science/data.js
+          test -f apps/patient-app/dist/diabetes-science/styles.css
+      - name: Clinician app build and tests
+        run: |
+          npm ci --prefix apps/clinician-app
+          npm run build --prefix apps/clinician-app
+          npm run build:mobile --prefix apps/clinician-app
+          npm test --prefix apps/clinician-app
