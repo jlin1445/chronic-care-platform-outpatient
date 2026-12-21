@@ -14,13 +14,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: API build and tests
-        run: |
-          cd apps/api
-          npm ci
-          npm run prisma:generate
-          npm run build
-          npm test
+      - name: API install dependencies
+        working-directory: apps/api
+        run: npm ci --ignore-scripts
+      - name: API generate Prisma client
+        working-directory: apps/api
+        run: npm run prisma:generate
+      - name: API build
+        working-directory: apps/api
+        run: npm run build
+      - name: API unit tests
+        working-directory: apps/api
+        run: npm test
       - name: Patient app build and tests
         run: |
           npm ci --prefix apps/patient-app
