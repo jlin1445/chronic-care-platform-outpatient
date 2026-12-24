@@ -5,7 +5,9 @@
   "description": "P3 patient app (React/Vite/Capacitor; H5-shared)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/check-feature-regression.mjs",
+    "test:features": "node scripts/check-feature-regression.mjs",
+    "check:live-features": "node scripts/check-feature-regression.mjs --live",
     "build:android": "tsc --noEmit && vite build --mode android",
     "cap:sync:android": "npm run build:android && cap sync android",
     "preview": "vite preview",
