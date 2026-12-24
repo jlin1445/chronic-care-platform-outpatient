@@ -5,6 +5,7 @@
 患者端“我的 → 健康档案 → 我的用药”此前提供三类慢病常用药快捷下拉，并允许自定义输入。一次用其他分支构建的旧患者端覆盖线上后：
 
 - “常用药快捷选择”下拉消失；
+- “高血压防控 12 期”首页卡片与 `/hypertension-science/` 微站消失；
 - 家庭健康血糖柱状图、血糖趋势标签修复等已上线功能也从线上消失；
 - 线上重新出现一个缺少当前完整功能的旧 bundle。
 
@@ -110,3 +111,37 @@ apps/patient-app/scripts/check-feature-regression.mjs
 ```
 
 构建内功能回归：26 项通过、0 失败。
+
+## 追加（2026-12-24 晚）：恢复高血压防控 12 期互动学习
+
+线上又出现只含糖尿病学习模块的旧 bundle
+（`index-UU88TGZK.js` / `index-DC4t8aR5.css`），高血压卡片与微站被覆盖消失。
+
+已把 `projects/hypertension-science-series` 的完整高血压学习模块合并回当前患者端源码：
+
+```text
+apps/patient-app/public/hypertension-science/
+  index.html  styles.css  hypertension.css  data.js  app.js  favicon.svg
+apps/patient-app/src/core/hypertensionScience.ts
+apps/patient-app/src/core/hypertensionScience.test.ts
+apps/patient-app/src/pages/HomePage.tsx
+  → 糖尿病卡片之后增加“高血压防控 12 期”卡片
+  → pageshow / focus / visibilitychange 时刷新本地已读进度
+apps/patient-app/vite.config.ts
+  → /hypertension-science/ 加入 PWA navigateFallbackDenylist
+apps/patient-app/.env.example / .env.android
+  → VITE_HYPERTENSION_SERIES_URL
+```
+
+恢复后的验证：
+
+```text
+患者端构建：PWA 27 条 precache，包含高血压 6 个静态文件与糖尿病 4 个文件
+患者端测试：10 个测试文件 / 47 个测试通过（新增 hypertensionScience 3 个）
+本地患者端集成 QA：18/18（双卡、双微站、进度 2→3、返回刷新、离线、无脚本错误）
+本地功能回归门禁：36 通过，0 失败
+生产检查：28 通过，0 失败
+```
+
+生产资源已更新为 `index-D-TiTO4j.js` / `index-BZXBqwBM.css`，同时保留用药下拉、
+家庭血糖柱状图、血糖标签、最新膳食 PDF 与糖尿病微站。

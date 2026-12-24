@@ -44,8 +44,8 @@
     "backups": true,
     "logs": true
   },
-  "fileCount": 534,
-  "sourceFileCount": 533,
+  "fileCount": 542,
+  "sourceFileCount": 541,
   "knownLimitations": [
     "Knowledge base services/data are not included; KB_SERVICE_URL-dependent knowledge/nutrition generation needs an external service.",
     "Docker image build and compose runtime require a Docker daemon; not executed during package assembly on the Windows build host (no Docker daemon).",

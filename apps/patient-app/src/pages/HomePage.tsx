@@ -21,6 +21,11 @@ import {
   DIABETES_SERIES_EPISODE_COUNT,
   readDiabetesSeriesProgress,
 } from '../core/diabetesScience';
+import {
+  buildHypertensionSeriesUrl,
+  HYPERTENSION_SERIES_EPISODE_COUNT,
+  readHypertensionSeriesProgress,
+} from '../core/hypertensionScience';
 import { formatDateTime } from '../core/format';
 import { localStorageQueue } from '../core/offlineQueue';
 import { localStorageMessages } from '../core/messages';
@@ -118,6 +123,7 @@ export function HomePage() {
   const [deferredToday, setDeferredToday] = useState(false);
   const [showMoreHome, setShowMoreHome] = useState(false);
   const [voiceHint, setVoiceHint] = useState('');
+  const [, setScienceProgressTick] = useState(0);
 
   useEffect(() => {
     void load().then(() => {
@@ -143,6 +149,24 @@ export function HomePage() {
     setPreferences(next);
     applyPatientTextSize(next.largeText);
   }, [user?.id]);
+
+  // The handbook microsites are separate static documents. Re-read local
+  // progress when the page is restored from bfcache or returns to foreground,
+  // so the "继续互动学习" cards reflect a newly completed episode.
+  useEffect(() => {
+    const refresh = () => setScienceProgressTick((value) => value + 1);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pageshow', refresh);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   async function load() {
     if (!user) return;
@@ -427,6 +451,12 @@ export function HomePage() {
     new URL(diabetesSeriesUrl).origin === window.location.origin;
   const diabetesSeriesReadCount = diabetesSeriesSameOrigin
     ? readDiabetesSeriesProgress(user?.id)
+    : 0;
+  const hypertensionSeriesUrl = buildHypertensionSeriesUrl(user?.id);
+  const hypertensionSeriesSameOrigin =
+    new URL(hypertensionSeriesUrl).origin === window.location.origin;
+  const hypertensionSeriesReadCount = hypertensionSeriesSameOrigin
+    ? readHypertensionSeriesProgress(user?.id)
     : 0;
 
   useEffect(() => () => stopSpeaking(), []);
@@ -770,6 +800,28 @@ export function HomePage() {
         ) : null}
         <a className="btn btn-primary btn-block" href={diabetesSeriesUrl}>
           {diabetesSeriesReadCount > 0 ? '继续互动学习' : '开始互动学习'}
+        </a>
+      </section>
+
+      <section className="card" aria-labelledby="hypertension-series-title">
+        <div className="row-between">
+          <h2 className="card-title" id="hypertension-series-title">
+            高血压防控 12 期
+          </h2>
+          <span className="badge badge-info">互动学习</span>
+        </div>
+        <p className="muted small" style={{ marginTop: 0 }}>
+          从家庭测压、减盐餐盘、运动睡眠到用药安全和急症识别，12
+          期图文、互动小测和动手小工具。内容用于健康教育参考，不替代医生诊疗。
+        </p>
+        {hypertensionSeriesReadCount > 0 ? (
+          <p className="muted tiny" style={{ margin: '6px 0' }}>
+            本设备已读 {hypertensionSeriesReadCount} /{' '}
+            {HYPERTENSION_SERIES_EPISODE_COUNT} 期
+          </p>
+        ) : null}
+        <a className="btn btn-primary btn-block" href={hypertensionSeriesUrl}>
+          {hypertensionSeriesReadCount > 0 ? '继续互动学习' : '开始互动学习'}
         </a>
       </section>
 

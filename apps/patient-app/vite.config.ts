@@ -47,6 +47,8 @@ export default defineConfig({
           // The static 12-episode handbook lives under /diabetes-science/ and
           // must not be replaced by the patient app shell.
           /^\/diabetes-science(\/|$)/,
+          // The hypertension handbook uses the same static-app pattern.
+          /^\/hypertension-science(\/|$)/,
         ],
         // from=app / uid=<patient> only pass UI context, not content. Ignoring
         // them lets the precached handbook still open when the phone is offline.

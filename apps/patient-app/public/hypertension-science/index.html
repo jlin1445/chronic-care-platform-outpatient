@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="稳压有方 · 高血压防控 12 期互动学习：家庭测压、减盐餐盘、运动睡眠、用药安全与急症识别。每期都有小测和动手小工具；内容仅供健康教育参考，不替代医生诊疗。">
+  <meta name="theme-color" content="#0f766e">
+  <title>稳压有方 · 高血压防控 12 期互动学习</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="hypertension.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="稳压有方首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <path d="M4 17h5l2.2-6.5 4.1 13 3.2-9 1.9 2.5H28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>稳压有方</strong>
+          <small>高血压防控 12 期 · 互动学习</small>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#episodes">12 期目录</a>
+        <a href="#howto">怎么学</a>
+        <a href="#redflags">急症识别</a>
+      </nav>
+
+      <div class="progress-chip" id="readingProgressChip" title="学习进度仅保存在本设备浏览器">
+        <span class="progress-dot" aria-hidden="true"></span>
+        <span>已读 <strong id="readCount" aria-live="polite">0</strong>/12</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="bp-lab">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div id="backToPatientMount"></div>
+          <div class="eyebrow">依据《国家基层高血压防治管理指南（2025版）》等整理 · 本地运行</div>
+          <h1>不靠感觉猜血压，<br>把稳压变成<span>每天能做的小事</span></h1>
+          <p class="hero-lead">
+            12 期，从家庭测压、减盐餐盘，到运动睡眠、用药安全和急症识别。每期读一点、测一测、做一个小工具，把“知道”变成“做得到”。
+          </p>
+
+          <div class="audience-switch" role="tablist" aria-label="选择阅读视角">
+            <button type="button" class="aud-btn active" data-audience="all" role="tab" aria-selected="true">全部视角</button>
+            <button type="button" class="aud-btn" data-audience="prevention" role="tab" aria-selected="false">我想预防</button>
+            <button type="button" class="aud-btn" data-audience="newly" role="tab" aria-selected="false">刚发现偏高</button>
+            <button type="button" class="aud-btn" data-audience="management" role="tab" aria-selected="false">长期管理</button>
+            <button type="button" class="aud-btn" data-audience="family" role="tab" aria-selected="false">帮家人管</button>
+          </div>
+
+          <div class="audience-tip" id="audienceTip">
+            当前显示全部 12 期：先认识血压、学会规范测量，再吃动睡、用药与长期管理，最后辟谣收官。
+          </div>
+
+          <div class="hero-actions">
+            <a href="#episodes" class="btn btn-primary">浏览 12 期目录</a>
+            <button type="button" id="startFirstEpisode" class="btn btn-secondary">从第 1 期开始</button>
+          </div>
+          <p class="h-hero-footnote">学习进度只保存在本设备浏览器，不上传；同一个浏览器换账号会分开记录。</p>
+        </div>
+
+        <aside class="hero-panel h-bp-lab" aria-labelledby="heroBpTitle">
+          <div class="panel-head">
+            <span class="badge badge-teal">3 秒体验 · 诊室血压示意</span>
+            <span class="panel-sub">拖动数字，看看血压区间</span>
+          </div>
+          <h2 class="h-lab-title" id="heroBpTitle">一个血压读数，落在什么范围？</h2>
+          <div class="h-slider-wrap">
+            <label class="h-slider-label" for="heroSbp">
+              <span>高压 <small>收缩压</small></span>
+              <output id="heroSbpVal" for="heroSbp">128</output>
+              <span class="h-unit">mmHg</span>
+            </label>
+            <input type="range" id="heroSbp" min="80" max="200" value="128" step="1" aria-label="收缩压演示值">
+            <label class="h-slider-label" for="heroDbp">
+              <span>低压 <small>舒张压</small></span>
+              <output id="heroDbpVal" for="heroDbp">82</output>
+              <span class="h-unit">mmHg</span>
+            </label>
+            <input type="range" id="heroDbp" min="40" max="130" value="82" step="1" aria-label="舒张压演示值">
+          </div>
+          <div class="h-bp-result" id="heroBpResult" aria-live="polite" data-tone="note">
+            <span class="h-bp-result-kicker">正常高值</span>
+            <strong>不是高血压，但值得早点管</strong>
+            <p>血压在 120–139/80–89 mmHg 属于正常高值；先从少盐、动起来和规律作息开始，并定期复测。</p>
+          </div>
+          <p class="h-lab-note">这只是数字区间示意，不是你的诊断。一次读数不能下结论；请规范测量，再由医生评估。家庭血压平均≥135/85 mmHg 也提示偏高。</p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="disclaimer-bar">
+      <div class="container disclaimer-inner">
+        <span class="disc-badge">温馨说明</span>
+        <span>本页全部互动小测、计算与自查仅作健康科普，<strong>不构成诊断、处方或调药建议</strong>。所有输入只在本设备浏览器计算，不上传服务器；具体诊疗请咨询医生。</span>
+      </div>
+    </div>
+
+    <section class="section" id="episodes">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>12 期学习地图</h2>
+            <p>每期都有：<strong>精编内容 + 3 个记忆点 + 互动小测 + 动手小工具 + 今天做一件小事</strong>。按自己的节奏来，先选一个最想知道的问题。</p>
+          </div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input type="search" id="episodeSearch" placeholder="搜索：测压、盐、打鼾、停药…" aria-label="搜索期数或关键词">
+          </div>
+        </div>
+
+        <div class="module-filters" id="moduleFilters" aria-label="按模块筛选">
+          <button type="button" class="filter-pill active" data-module="all">全部 12 期</button>
+          <button type="button" class="filter-pill" data-module="认识与测量">认识与测量</button>
+          <button type="button" class="filter-pill" data-module="吃动与生活">吃动与生活</button>
+          <button type="button" class="filter-pill" data-module="用药与长期管理">用药与长期管理</button>
+          <button type="button" class="filter-pill" data-module="辟谣收官">辟谣收官</button>
+        </div>
+
+        <div class="h-progress-panel" aria-label="系列学习进度">
+          <div class="h-progress-top">
+            <span><strong id="progressRead">0</strong> / 12 期已读</span>
+            <span class="h-progress-hint" id="progressHint">从你最想知道的一期开始，每期约 3–5 分钟。</span>
+          </div>
+          <div class="h-progress-track"><span class="h-progress-fill" id="progressFill"></span></div>
+          <div class="h-progress-notes">
+            <span id="filterCount">显示 12 期</span>
+            <span>学习进度仅保存在本设备浏览器</span>
+          </div>
+        </div>
+
+        <div class="episodes-grid" id="episodesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="howto">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>怎么学，才不白学？</h2>
+            <p>不要从第 1 期一直滑到第 12 期。每次只带走<strong>一个能记住的事实 + 一个今天能做的小动作</strong>。</p>
+          </div>
+        </div>
+        <div class="h-how-grid">
+          <article class="h-how-card">
+            <span class="h-step-num">01</span>
+            <h3>选一期</h3>
+            <p>在目录里按模块或视角选。每一期只讲一个核心问题；第 1 期建议先读。</p>
+          </article>
+          <article class="h-how-card">
+            <span class="h-step-num">02</span>
+            <h3>读一点，测一测</h3>
+            <p>看“一句话记住”和精编内容，打开「互动小测」检查自己是不是真的懂了。</p>
+          </article>
+          <article class="h-how-card">
+            <span class="h-step-num">03</span>
+            <h3>动手，再标记</h3>
+            <p>用「动手试一试」做一次练习，挑一件“今天做一件小事”，学完点「完成本期」；首页进度会更新。</p>
+          </article>
+        </div>
+        <div class="callout h-return-callout">
+          <strong>从患者端进来？</strong> 阅读进度会在你回到患者端首页时显示为「本设备已读 X / 12 期」。页面顶部也有「返回顺心健康」按钮；如果没找到，关闭页面回到患者端即可。
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="redflags">
+      <div class="container">
+        <div class="h-emergency-card">
+          <div class="h-emergency-head">
+            <span class="h-emergency-badge">急症识别 · 先看这一块</span>
+            <h2>不要等，立即拨打 120</h2>
+            <p>血压突然明显升高，并出现以下<strong>任一</strong>情况，请立即拨打 120，不要自己加服降压药、不要硬扛。</p>
+          </div>
+          <div class="h-emergency-grid">
+            <div class="h-emergency-item"><strong>胸部</strong><span>胸痛、胸闷、呼吸困难</span></div>
+            <div class="h-emergency-item"><strong>头部</strong><span>剧烈头痛、呕吐、视物模糊、说话不清</span></div>
+            <div class="h-emergency-item"><strong>肢体</strong><span>一侧肢体无力、麻木、活动不便</span></div>
+            <div class="h-emergency-item"><strong>意识</strong><span>意识模糊、叫不醒、抽搐</span></div>
+          </div>
+          <p class="h-emergency-note"><strong>没有明显不舒服，但血压特别高？</strong> 先安静休息，按规范复测；如果仍很高，尽快联系医生或就诊。是否调整用药，由医生决定。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>稳压有方 · 高血压防控 12 期互动学习</strong>
+          <p>依据《国家基层高血压防治管理指南（2025版）》《中国高血压防治指南（2024年修订版）》及 WHO、 中国居民膳食指南等公开资料整理。内容为健康教育参考，不替代医生诊断、处方或个体化用药建议。</p>
+        </div>
+        <div>
+          <p>进度、答题与工具输入仅保存在本设备浏览器，不上传服务器。页面不收集姓名、手机号、病历或检验结果。</p>
+          <p><a href="#top">回到顶部 ↑</a></p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div class="drawer-backdrop hidden" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-meta" id="drawerMeta"></div>
+          <h2 id="drawerTitle"></h2>
+        </div>
+        <button type="button" class="icon-close" id="closeDrawerBtn" aria-label="关闭本期内容">×</button>
+      </div>
+
+      <div class="drawer-tabs" id="drawerTabs"></div>
+      <div class="drawer-body" id="drawerBody"></div>
+
+      <div class="drawer-footer" id="drawerFooter">
+        <button type="button" class="btn btn-secondary btn-sm" id="toggleReadBtn">完成本期学习</button>
+        <button type="button" class="btn btn-primary btn-sm" id="nextEpisodeBtn">下一期 →</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="container"><p class="callout">这个互动微站需要开启 JavaScript 才能使用小测和工具。你仍可以回到患者端查看其他功能。</p></div>
+  </noscript>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

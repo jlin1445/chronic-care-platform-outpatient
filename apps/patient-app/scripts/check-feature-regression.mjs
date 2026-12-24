@@ -53,6 +53,10 @@ const jsMarkers = [
   '继续互动学习',
   '开始互动学习',
   '糖尿病防控 12 期',
+  // 高血压 12 期互动学习入口与独立微站
+  '高血压防控 12 期',
+  '从家庭测压、减盐餐盘、运动睡眠到用药安全和急症识别',
+  'hypertension-science',
   // 家庭健康血糖柱状图
   'family-glucose-chart',
   '显示最近 7 次血糖记录',
@@ -71,6 +75,12 @@ const staticLearningFiles = [
   'dist/diabetes-science/app.js',
   'dist/diabetes-science/data.js',
   'dist/diabetes-science/styles.css',
+  'dist/hypertension-science/index.html',
+  'dist/hypertension-science/app.js',
+  'dist/hypertension-science/data.js',
+  'dist/hypertension-science/styles.css',
+  'dist/hypertension-science/hypertension.css',
+  'dist/hypertension-science/favicon.svg',
 ];
 
 function checkLocal() {
@@ -93,6 +103,7 @@ function checkLocal() {
   }
   const sw = path.join(dist, 'sw.js');
   check(fs.existsSync(sw) && fs.readFileSync(sw, 'utf8').includes('diabetes-science'), 'sw.js 预缓存 diabetes-science');
+  check(fs.existsSync(sw) && fs.readFileSync(sw, 'utf8').includes('hypertension-science'), 'sw.js 预缓存 hypertension-science');
 }
 
 async function fetchText(url) {
@@ -121,6 +132,9 @@ async function checkLive() {
   const learningHtml = await fetchText(new URL('diabetes-science/', base).toString());
   check(learningHtml.includes('控糖有方'), '生产 /diabetes-science/：控糖有方');
   check(learningHtml.includes('12 期'), '生产 /diabetes-science/：12 期');
+  const hypertensionHtml = await fetchText(new URL('hypertension-science/', base).toString());
+  check(hypertensionHtml.includes('稳压有方'), '生产 /hypertension-science/：稳压有方');
+  check(hypertensionHtml.includes('高血压防控 12 期'), '生产 /hypertension-science/：高血压防控 12 期');
 }
 
 try {
